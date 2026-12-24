@@ -1,0 +1,851 @@
+{
+ "version": 1,
+ "name": "enjaku-chan",
+ "canvas": [
+  1024,
+  1536
+ ],
+ "anchors": {
+  "head": {
+   "center": [
+    521.74,
+    226.77
+   ],
+   "radius": [
+    97.25,
+    98.66
+   ]
+  },
+  "chin": [
+   524.0,
+   317.0
+  ],
+  "neck": [
+   524.0,
+   340.0
+  ],
+  "hips": [
+   524.0,
+   762.83
+  ],
+  "eyes": {
+   "L": {
+    "center": [
+     565.55,
+     230.69
+    ],
+    "half": [
+     21.77,
+     14.61
+    ]
+   },
+   "R": {
+    "center": [
+     475.74,
+     239.26
+    ],
+    "half": [
+     21.86,
+     14.51
+    ]
+   }
+  },
+  "mouth": {
+   "center": [
+    523.61,
+    283.04
+   ],
+   "half": [
+    16.78,
+    5.53
+   ]
+  }
+ },
+ "parts": [
+  {
+   "id": "back_hair",
+   "role": "back_hair",
+   "file": "parts/back_hair.webp",
+   "rect": [
+    220.92,
+    64.62,
+    591.38,
+    625.85
+   ],
+   "pivot": [
+    516.62,
+    226.77
+   ],
+   "chain": "back_hair"
+  },
+  {
+   "id": "skirt_back",
+   "role": "cloth",
+   "file": "parts/skirt_back.webp",
+   "rect": [
+    108.92,
+    609.85,
+    814.15,
+    815.38
+   ],
+   "chain": "skirt_back"
+  },
+  {
+   "id": "legs",
+   "role": "body",
+   "file": "parts/legs.webp",
+   "rect": [
+    366.77,
+    743.38,
+    286.15,
+    776.62
+   ]
+  },
+  {
+   "id": "body",
+   "role": "body",
+   "file": "parts/body.webp",
+   "rect": [
+    285.54,
+    275.69,
+    475.69,
+    758.77
+   ]
+  },
+  {
+   "id": "ribbon_R",
+   "role": "cloth",
+   "file": "parts/ribbon_R.webp",
+   "rect": [
+    20.92,
+    554.46,
+    521.23,
+    766.15
+   ],
+   "side": "R",
+   "pivot": [
+    281.54,
+    457.23
+   ],
+   "reach": 862.15,
+   "chain": "drape_R"
+  },
+  {
+   "id": "ribbon_L",
+   "role": "cloth",
+   "file": "parts/ribbon_L.webp",
+   "rect": [
+    539.69,
+    554.46,
+    463.38,
+    766.15
+   ],
+   "side": "L",
+   "pivot": [
+    771.38,
+    463.38
+   ],
+   "reach": 855.38,
+   "chain": "drape_L"
+  },
+  {
+   "id": "hands_back@idle",
+   "role": "body",
+   "file": "parts/hands_back-idle.webp",
+   "rect": [
+    381.54,
+    569.23,
+    301.54,
+    236.31
+   ],
+   "pose": [
+    "idle"
+   ]
+  },
+  {
+   "id": "hands_back@wave",
+   "role": "body",
+   "file": "parts/hands_back-wave.webp",
+   "rect": [
+    548.31,
+    502.15,
+    149.54,
+    334.15
+   ],
+   "pose": [
+    "wave"
+   ]
+  },
+  {
+   "id": "hands_back@hold",
+   "role": "body",
+   "file": "parts/hands_back-hold.webp",
+   "rect": [
+    376.0,
+    426.46,
+    304.0,
+    206.77
+   ],
+   "pose": [
+    "hold"
+   ]
+  },
+  {
+   "id": "sleeve_R@idle",
+   "role": "cloth",
+   "file": "parts/sleeve_R-idle.webp",
+   "rect": [
+    67.08,
+    460.31,
+    397.54,
+    588.31
+   ],
+   "side": "R",
+   "pose": [
+    "idle"
+   ],
+   "pivot": [
+    265.85,
+    457.23
+   ],
+   "reach": 862.15,
+   "chain": "drape_R"
+  },
+  {
+   "id": "sleeve_R@wave",
+   "role": "cloth",
+   "file": "parts/sleeve_R-wave.webp",
+   "rect": [
+    66.46,
+    455.38,
+    368.62,
+    594.46
+   ],
+   "side": "R",
+   "pose": [
+    "wave"
+   ],
+   "pivot": [
+    250.77,
+    457.23
+   ],
+   "reach": 862.15,
+   "chain": "drape_R"
+  },
+  {
+   "id": "sleeve_R@hold",
+   "role": "cloth",
+   "file": "parts/sleeve_R-hold.webp",
+   "rect": [
+    66.46,
+    460.31,
+    403.69,
+    589.54
+   ],
+   "side": "R",
+   "pose": [
+    "hold"
+   ],
+   "pivot": [
+    268.31,
+    457.23
+   ],
+   "reach": 862.15,
+   "chain": "drape_R"
+  },
+  {
+   "id": "sleeve_L@idle",
+   "role": "cloth",
+   "file": "parts/sleeve_L-idle.webp",
+   "rect": [
+    606.15,
+    462.15,
+    351.38,
+    582.77
+   ],
+   "side": "L",
+   "pose": [
+    "idle"
+   ],
+   "pivot": [
+    781.85,
+    463.38
+   ],
+   "reach": 855.38,
+   "chain": "drape_L"
+  },
+  {
+   "id": "sleeve_L@wave",
+   "role": "cloth",
+   "file": "parts/sleeve_L-wave.webp",
+   "rect": [
+    614.15,
+    462.15,
+    344.0,
+    585.23
+   ],
+   "side": "L",
+   "pose": [
+    "wave"
+   ],
+   "pivot": [
+    786.15,
+    463.38
+   ],
+   "reach": 855.38,
+   "chain": "drape_L"
+  },
+  {
+   "id": "sleeve_L@hold",
+   "role": "cloth",
+   "file": "parts/sleeve_L-hold.webp",
+   "rect": [
+    600.62,
+    462.15,
+    357.54,
+    584.62
+   ],
+   "side": "L",
+   "pose": [
+    "hold"
+   ],
+   "pivot": [
+    779.38,
+    463.38
+   ],
+   "reach": 855.38,
+   "chain": "drape_L"
+  },
+  {
+   "id": "face",
+   "role": "face",
+   "file": "parts/face.webp",
+   "rect": [
+    427.81,
+    141.58,
+    187.85,
+    177.22
+   ]
+  },
+  {
+   "id": "nose",
+   "role": "nose",
+   "file": "parts/nose.webp",
+   "rect": [
+    512.87,
+    250.21,
+    9.8,
+    17.31
+   ]
+  },
+  {
+   "id": "eye_white_R",
+   "role": "eye_white",
+   "file": "parts/eye_white_R.webp",
+   "rect": [
+    453.59,
+    224.47,
+    44.2,
+    29.5
+   ],
+   "side": "R",
+   "swap": true
+  },
+  {
+   "id": "eye_white_L",
+   "role": "eye_white",
+   "file": "parts/eye_white_L.webp",
+   "rect": [
+    543.59,
+    215.89,
+    43.92,
+    29.59
+   ],
+   "side": "L",
+   "swap": true
+  },
+  {
+   "id": "iris_R",
+   "role": "iris",
+   "file": "parts/iris_R.webp",
+   "rect": [
+    463.58,
+    224.09,
+    28.84,
+    28.93
+   ],
+   "side": "R",
+   "clip": "eye_white_R",
+   "swap": true
+  },
+  {
+   "id": "iris_L",
+   "role": "iris",
+   "file": "parts/iris_L.webp",
+   "rect": [
+    548.49,
+    215.99,
+    29.5,
+    29.69
+   ],
+   "side": "L",
+   "clip": "eye_white_L",
+   "swap": true
+  },
+  {
+   "id": "highlight_R",
+   "role": "highlight",
+   "file": "parts/highlight_R.webp",
+   "rect": [
+    468.2,
+    227.2,
+    22.33,
+    24.97
+   ],
+   "side": "R",
+   "clip": "eye_white_R",
+   "swap": true
+  },
+  {
+   "id": "highlight_L",
+   "role": "highlight",
+   "file": "parts/highlight_L.webp",
+   "rect": [
+    551.5,
+    219.57,
+    22.9,
+    25.73
+   ],
+   "side": "L",
+   "clip": "eye_white_L",
+   "swap": true
+  },
+  {
+   "id": "lash_lower_R",
+   "role": "lash_lower",
+   "file": "parts/lash_lower_R.webp",
+   "rect": [
+    441.81,
+    237.94,
+    49.95,
+    19.98
+   ],
+   "side": "R",
+   "swap": true
+  },
+  {
+   "id": "lash_lower_L",
+   "role": "lash_lower",
+   "file": "parts/lash_lower_L.webp",
+   "rect": [
+    551.22,
+    222.96,
+    48.34,
+    24.97
+   ],
+   "side": "L",
+   "swap": true
+  },
+  {
+   "id": "lash_upper_R",
+   "role": "lash_upper",
+   "file": "parts/lash_upper_R.webp",
+   "rect": [
+    439.83,
+    214.86,
+    58.8,
+    35.25
+   ],
+   "side": "R",
+   "showThrough": 0.25,
+   "swap": true
+  },
+  {
+   "id": "lash_upper_L",
+   "role": "lash_upper",
+   "file": "parts/lash_upper_L.webp",
+   "rect": [
+    541.04,
+    206.94,
+    60.5,
+    31.85
+   ],
+   "side": "L",
+   "showThrough": 0.25,
+   "swap": true
+  },
+  {
+   "id": "lash_shut_R",
+   "role": "lash_shut",
+   "file": "parts/lash_shut_R.webp",
+   "rect": [
+    451.57,
+    238.17,
+    52.06,
+    16.57
+   ],
+   "side": "R",
+   "showThrough": 0.25
+  },
+  {
+   "id": "lash_shut_L",
+   "role": "lash_shut",
+   "file": "parts/lash_shut_L.webp",
+   "rect": [
+    541.58,
+    232.34,
+    52.57,
+    13.6
+   ],
+   "side": "L",
+   "showThrough": 0.25
+  },
+  {
+   "id": "lash_smile_R",
+   "role": "lash_smile",
+   "file": "parts/lash_smile_R.webp",
+   "rect": [
+    446.56,
+    225.08,
+    54.92,
+    21.89
+   ],
+   "side": "R",
+   "showThrough": 0.25
+  },
+  {
+   "id": "lash_smile_L",
+   "role": "lash_smile",
+   "file": "parts/lash_smile_L.webp",
+   "rect": [
+    544.13,
+    217.61,
+    52.16,
+    17.9
+   ],
+   "side": "L",
+   "showThrough": 0.25
+  },
+  {
+   "id": "mouth_inside",
+   "role": "mouth_inside",
+   "file": "parts/mouth_inside.webp",
+   "rect": [
+    505.68,
+    276.52,
+    35.9,
+    30.85
+   ]
+  },
+  {
+   "id": "mouth_line",
+   "role": "mouth_line",
+   "file": "parts/mouth_line.webp",
+   "rect": [
+    506.2,
+    277.1,
+    34.61,
+    12.09
+   ]
+  },
+  {
+   "id": "brow_R",
+   "role": "brow",
+   "file": "parts/brow_R.webp",
+   "rect": [
+    445.95,
+    199.96,
+    46.08,
+    10.63
+   ],
+   "side": "R",
+   "showThrough": 0.55
+  },
+  {
+   "id": "brow_L",
+   "role": "brow",
+   "file": "parts/brow_L.webp",
+   "rect": [
+    542.27,
+    192.24,
+    46.91,
+    10.63
+   ],
+   "side": "L",
+   "showThrough": 0.55
+  },
+  {
+   "id": "hair_side_R",
+   "role": "hair_side",
+   "file": "parts/hair_side_R.webp",
+   "rect": [
+    401.58,
+    108.38,
+    100.49,
+    372.75
+   ],
+   "side": "R",
+   "pivot": [
+    451.82,
+    145.65
+   ],
+   "chain": "hair_side_R"
+  },
+  {
+   "id": "hair_side_L",
+   "role": "hair_side",
+   "file": "parts/hair_side_L.webp",
+   "rect": [
+    551.93,
+    102.75,
+    104.99,
+    370.88
+   ],
+   "side": "L",
+   "pivot": [
+    604.43,
+    139.84
+   ],
+   "chain": "hair_side_L"
+  },
+  {
+   "id": "hands@idle",
+   "role": "body",
+   "file": "parts/hands-idle.webp",
+   "rect": [
+    404.31,
+    597.54,
+    258.46,
+    207.38
+   ],
+   "pose": [
+    "idle"
+   ]
+  },
+  {
+   "id": "hands@wave",
+   "role": "body",
+   "file": "parts/hands-wave.webp",
+   "rect": [
+    548.31,
+    629.54,
+    124.31,
+    206.15
+   ],
+   "pose": [
+    "wave"
+   ]
+  },
+  {
+   "id": "hands@hold",
+   "role": "body",
+   "file": "parts/hands-hold.webp",
+   "rect": [
+    409.23,
+    458.46,
+    259.69,
+    174.77
+   ],
+   "pose": [
+    "hold"
+   ]
+  },
+  {
+   "id": "forearm_R@wave",
+   "role": "forearm",
+   "file": "parts/forearm_R-wave.webp",
+   "rect": [
+    213.54,
+    318.77,
+    169.23,
+    293.54
+   ],
+   "side": "R",
+   "pose": [
+    "wave"
+   ],
+   "pivot": [
+    359.7,
+    588.71
+   ],
+   "tip": [
+    302.91,
+    454.04
+   ]
+  },
+  {
+   "id": "prop@hold",
+   "role": "prop",
+   "file": "parts/prop-hold.webp",
+   "rect": [
+    481.23,
+    342.77,
+    172.31,
+    191.38
+   ],
+   "pose": [
+    "hold"
+   ]
+  },
+  {
+   "id": "hair_front",
+   "role": "hair_front",
+   "file": "parts/hair_front.webp",
+   "rect": [
+    342.53,
+    64.23,
+    339.43,
+    283.14
+   ],
+   "pivot": [
+    512.25,
+    163.33
+   ],
+   "chain": "hair_front"
+  },
+  {
+   "id": "headwear",
+   "role": "headwear",
+   "file": "parts/headwear.webp",
+   "rect": [
+    344.62,
+    12.92,
+    337.85,
+    188.31
+   ]
+  }
+ ],
+ "physics": {
+  "back_hair": {
+   "segments": [
+    {
+     "hz": 1.25,
+     "damping": 0.4
+    },
+    {
+     "hz": 1.05,
+     "damping": 0.34
+    },
+    {
+     "hz": 0.95,
+     "damping": 0.3
+    }
+   ],
+   "inertia": 0.16,
+   "gravity": 0.6,
+   "breeze": 0.008,
+   "phase": 0.18
+  },
+  "skirt_back": {
+   "segments": [
+    {
+     "hz": 0.85,
+     "damping": 0.45
+    },
+    {
+     "hz": 0.75,
+     "damping": 0.4
+    }
+   ],
+   "inertia": 0.1,
+   "gravity": 0.1,
+   "breeze": 0.016,
+   "ripple": {
+    "size": 0.075,
+    "waves": 0.9,
+    "speed": 3
+   },
+   "phase": 0.3
+  },
+  "drape_R": {
+   "segments": [
+    {
+     "hz": 0.95,
+     "damping": 0.42
+    },
+    {
+     "hz": 0.85,
+     "damping": 0.36
+    }
+   ],
+   "inertia": 0.12,
+   "gravity": 0.4,
+   "breeze": 0.028,
+   "ripple": {
+    "size": 0.13,
+    "waves": 1.0,
+    "speed": 3
+   },
+   "phase": 0.1
+  },
+  "drape_L": {
+   "segments": [
+    {
+     "hz": 0.95,
+     "damping": 0.42
+    },
+    {
+     "hz": 0.85,
+     "damping": 0.36
+    }
+   ],
+   "inertia": 0.12,
+   "gravity": 0.4,
+   "breeze": 0.028,
+   "ripple": {
+    "size": 0.13,
+    "waves": 1.0,
+    "speed": 3
+   },
+   "phase": 0.4
+  },
+  "hair_side_R": {
+   "segments": [
+    {
+     "hz": 1.6,
+     "damping": 0.34
+    },
+    {
+     "hz": 1.35,
+     "damping": 0.3
+    }
+   ],
+   "inertia": 0.2,
+   "gravity": 0.75,
+   "breeze": 0.01,
+   "phase": 0.05
+  },
+  "hair_side_L": {
+   "segments": [
+    {
+     "hz": 1.6,
+     "damping": 0.34
+    },
+    {
+     "hz": 1.35,
+     "damping": 0.3
+    }
+   ],
+   "inertia": 0.2,
+   "gravity": 0.75,
+   "breeze": 0.01,
+   "phase": 0.12
+  },
+  "hair_front": {
+   "segments": [
+    {
+     "hz": 2.3,
+     "damping": 0.42
+    }
+   ],
+   "inertia": 0.16,
+   "gravity": 0.35,
+   "breeze": 0.006
+  }
+ },
+ "poses": [
+  "idle",
+  "wave",
+  "hold"
+ ]
+}
