@@ -74,7 +74,7 @@ DeepSeek 等其他模型也能用：在上面任意一个工具里把它选为�
 ## 使用自己的画
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 ## 限制
 
 - 只有一张正面图，头部最多转动约 30 度。
-- 实验性功能：`atlas-nb3` 和 `grsai-isolate` 以外的拆层模型，以及在 Godot 和 Unity 里使用序列帧图。
+- 实验性功能：`atlas-nb3`、`grsai-nb3` 和 `grsai-isolate` 以外的拆层模型，以及在 Godot 和 Unity 里使用序列帧图。
 
 ## 许可证
 
