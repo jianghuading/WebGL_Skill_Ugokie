@@ -34,6 +34,27 @@
 
 Ugokie (動き絵, «движущаяся картина») превращает одну иллюстрацию в персонажа в **стиле Live2D** для сайтов и игр. Модель изображений делит рисунок на прозрачные слои, Python исправляет их и создаёт риг, а небольшой движок на WebGL2 оживляет. Работает как скилл для [Claude Code](https://claude.com/claude-code) или отдельно.
 
+## Вместе с EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) — ИИ-студия от автора Ugokie: чат, изображения, видео и ролевые игры с одним аккаунтом и одним ключом. Enjaku-chan, персонаж выше, — её талисман.
+
+- **Удаление фона**: когда Ugokie нужно убрать фон, это делает EnjakuAi.
+- **Рисунок персонажа**: создайте иллюстрацию с помощью Agent в приложении EnjakuAi или из Claude Code через MCP-сервер, а затем оживите её в Ugokie.
+
+Разделение на слои и нарисованная мимика используют сервисы из [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>Добавить MCP-сервер в Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## Возможности
 
 - **Двигается сам**: дыхание, моргание, колышущиеся волосы и ткань и новое действие каждые несколько секунд.
@@ -107,22 +128,6 @@ document.querySelector('ugokie-character').puppet.play('wave');
 | [docs/poses.md](docs/poses.md) | Промпты для поз рук |
 | [docs/fixing.md](docs/fixing.md) | Что делать, если что-то выглядит неправильно |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Разработка и pull request |
-
-## Вместе с EnjakuAi
-
-[**EnjakuAi**](https://www.enjakuai.com) — ИИ-студия от автора Ugokie: чат, изображения, видео и ролевые игры с одним аккаунтом и одним ключом. Enjaku-chan, персонаж выше, — её талисман.
-
-- **Удаление фона**: когда Ugokie нужно убрать фон, это делает EnjakuAi.
-- **Рисунок персонажа**: создайте иллюстрацию с помощью Agent в приложении EnjakuAi или из Claude Code через MCP-сервер, а затем оживите её в Ugokie.
-
-Добавить MCP-сервер в Claude Code:
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-Разделение на слои и нарисованная мимика используют сервисы из [docs/providers.md](docs/providers.md).
 
 ## Ограничения
 
