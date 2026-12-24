@@ -1,0 +1,16 @@
+name: Commercial license / 商用ライセンス / 商业授权
+description: Use Ugokie in a closed-source product
+title: "[License] "
+labels: [commercial-license]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Do not write private details. / **公開されます。** 秘密の情報は書かないでください。/ **此页面是公开的。** 请不要写保密信息。
+  - type: textarea
+    id: use
+    attributes:
+      label: What kind of product? / どんな製品ですか / 用在什么产品里？
+      placeholder: Mobile game, company website, desktop app…
+    validations:
+      required: true
