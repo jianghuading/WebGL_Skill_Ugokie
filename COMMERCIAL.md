@@ -13,7 +13,7 @@ Ugokie has two licenses. You choose one.
 
 **What you make stays yours.** The layers, `rig.json`, sprite sheets and pictures made from your own art are not covered by either license. A sprite sheet contains no Ugokie code, so a game that uses only sheets needs no commercial license for them.
 
-**To buy a license**, [open an issue](https://github.com/jianghuading/ugokie/issues/new?template=commercial-license.yml). Issues are public: write only what kind of product it is, and leave out private details.
+**To buy a license**, [open an issue](https://github.com/jianghuading/WebGL_Skill_Ugokie/issues/new?template=commercial-license.yml). Issues are public: write only what kind of product it is, and leave out private details.
 
 The character Enjaku-chan is not covered by either license: see [its notice](examples/enjaku-chan/LICENSE.md).
 
@@ -24,7 +24,7 @@ This page is a summary. The license texts decide.
 Ugokie には 2 つのライセンスがあり、どちらかを選びます。
 
 - **オープンソース（無料）**：[AGPL-3.0](LICENSE)。配布するとき、またはネットワーク越しに利用者へ提供するときは、自分の作品のソースコード全体を AGPL-3.0 で公開する必要があります。
-- **商用ライセンス（有料）**：ソースコードを公開しない製品・ゲーム・アプリ・ウェブサイトに組み込む場合に必要です。[Issue](https://github.com/jianghuading/ugokie/issues/new?template=commercial-license.yml) からお問い合わせください。Issue は公開されるので、秘密の情報は書かないでください。
+- **商用ライセンス（有料）**：ソースコードを公開しない製品・ゲーム・アプリ・ウェブサイトに組み込む場合に必要です。[Issue](https://github.com/jianghuading/WebGL_Skill_Ugokie/issues/new?template=commercial-license.yml) からお問い合わせください。Issue は公開されるので、秘密の情報は書かないでください。
 
 自分の絵から作ったレイヤー、`rig.json`、スプライトシート、画像はあなたのものです。このページは要約で、正式な内容はライセンス本文によります。
 
@@ -33,6 +33,6 @@ Ugokie には 2 つのライセンスがあり、どちらかを選びます。
 Ugokie 有两种授权，任选一种。
 
 - **开源（免费）**：[AGPL-3.0](LICENSE)。发布作品，或通过网络给用户使用时，必须把自己作品的完整源代码也用 AGPL-3.0 公开。
-- **商业授权（付费）**：放进不公开源代码的产品、游戏、App 或网站时需要。请[提交 Issue](https://github.com/jianghuading/ugokie/issues/new?template=commercial-license.yml) 联系。Issue 是公开的，请不要写保密信息。
+- **商业授权（付费）**：放进不公开源代码的产品、游戏、App 或网站时需要。请[提交 Issue](https://github.com/jianghuading/WebGL_Skill_Ugokie/issues/new?template=commercial-license.yml) 联系。Issue 是公开的，请不要写保密信息。
 
 用你自己的画做出来的图层、`rig.json`、序列帧图和图片都归你。本页只是摘要，以许可证正文为准。
