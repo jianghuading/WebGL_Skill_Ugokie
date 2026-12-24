@@ -34,27 +34,6 @@
 
 Ugokie (動き絵, «движущаяся картина») превращает одну иллюстрацию в персонажа в **стиле Live2D** для сайтов и игр. Модель изображений делит рисунок на прозрачные слои, Python исправляет их и создаёт риг, а небольшой движок на WebGL2 оживляет. Работает как скилл для [Claude Code](https://claude.com/claude-code) или отдельно.
 
-## Вместе с EnjakuAi
-
-<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
-
-[**EnjakuAi**](https://www.enjakuai.com) — ИИ-студия от автора Ugokie: чат, изображения, видео и ролевые игры с одним аккаунтом и одним ключом. Enjaku-chan, персонаж выше, — её талисман.
-
-- **Удаление фона**: когда Ugokie нужно убрать фон, это делает EnjakuAi.
-- **Рисунок персонажа**: создайте иллюстрацию с помощью Agent в приложении EnjakuAi или из Claude Code через MCP-сервер, а затем оживите её в Ugokie.
-
-Разделение на слои и нарисованная мимика используют сервисы из [docs/providers.md](docs/providers.md).
-
-<details>
-<summary>Добавить MCP-сервер в Claude Code</summary>
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-</details>
-
 ## Возможности
 
 - **Двигается сам**: дыхание, моргание, колышущиеся волосы и ткань и новое действие каждые несколько секунд.
@@ -139,6 +118,27 @@ document.querySelector('ugokie-character').puppet.play('wave');
 - **Открытый код: бесплатно.** [AGPL-3.0](LICENSE): если вы распространяете свою работу или предоставляете её пользователям по сети, опубликуйте её полный исходный код под той же лицензией.
 - **Закрытый код: платно.** Продуктам, играм, приложениям и сайтам с закрытым исходным кодом нужна [коммерческая лицензия](COMMERCIAL.md).
 - **Рисунки не входят в лицензию.** Показанного здесь персонажа Enjaku-chan использовать нельзя: см. [уведомление](examples/enjaku-chan/LICENSE.md). Всё, что вы сделали из своих рисунков, принадлежит вам.
+
+## Вместе с EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) — ИИ-студия от автора Ugokie: чат, изображения, видео и ролевые игры с одним аккаунтом и одним ключом. Enjaku-chan, персонаж выше, — её талисман.
+
+- **Удаление фона**: когда Ugokie нужно убрать фон, это делает EnjakuAi.
+- **Рисунок персонажа**: создайте иллюстрацию с помощью Agent в приложении EnjakuAi или из Claude Code через MCP-сервер, а затем оживите её в Ugokie.
+
+Разделение на слои и нарисованная мимика используют сервисы из [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>Добавить MCP-сервер в Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
 
 <p align="center">Авторы: <b>Suzatei</b> и <b>Claude</b>. Вдохновлено Live2D.</p>
 
