@@ -34,27 +34,6 @@
 
 Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장을 웹사이트와 게임에서 쓰는 **Live2D 스타일** 캐릭터로 바꿉니다. 이미지 모델이 그림을 투명 레이어로 나누고, Python이 보정과 리깅을 하며, 작은 WebGL2 엔진이 움직임을 만듭니다. [Claude Code](https://claude.com/claude-code) 스킬로도, 단독으로도 쓸 수 있습니다.
 
-## EnjakuAi와 함께 사용하기
-
-<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
-
-[**EnjakuAi**](https://www.enjakuai.com)는 Ugokie 제작자가 만든 AI 창작 플랫폼입니다. 채팅, 이미지, 동영상, 롤플레이를 계정 하나와 키 하나로 사용할 수 있습니다. 위의 Enjaku-chan이 마스코트입니다.
-
-- **배경 제거**: Ugokie가 배경을 지울 때는 항상 EnjakuAi를 사용합니다.
-- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 Claude Code의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
-
-레이어 분리와 표정 그리기에는 [docs/providers.md](docs/providers.md)에 있는 서비스를 사용합니다.
-
-<details>
-<summary>Claude Code에 MCP 서버 추가</summary>
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-</details>
-
 ## 특징
 
 - **스스로 움직임**: 숨쉬기, 눈 깜빡임, 머리카락과 옷자락의 흔들림, 그리고 몇 초마다 새로운 동작.
@@ -139,6 +118,27 @@ document.querySelector('ugokie-character').puppet.play('wave');
 - **오픈 소스는 무료.** [AGPL-3.0](LICENSE): 작품을 배포하거나 네트워크로 사용자에게 제공하면 전체 소스 코드를 같은 라이선스로 공개해야 합니다.
 - **비공개 소스는 유료.** 소스를 공개하지 않는 제품, 게임, 앱, 웹사이트에는 [상용 라이선스](COMMERCIAL.md)가 필요합니다.
 - **캐릭터 그림은 포함되지 않습니다.** 여기에 나오는 캐릭터 Enjaku-chan(焰雀酱)은 재사용할 수 없습니다. [안내](examples/enjaku-chan/LICENSE.md)를 확인하세요. 자신의 그림으로 만든 결과물은 본인의 것입니다.
+
+## EnjakuAi와 함께 사용하기
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com)는 Ugokie 제작자가 만든 AI 창작 플랫폼입니다. 채팅, 이미지, 동영상, 롤플레이를 계정 하나와 키 하나로 사용할 수 있습니다. 위의 Enjaku-chan이 마스코트입니다.
+
+- **배경 제거**: Ugokie가 배경을 지울 때는 항상 EnjakuAi를 사용합니다.
+- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 Claude Code의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
+
+레이어 분리와 표정 그리기에는 [docs/providers.md](docs/providers.md)에 있는 서비스를 사용합니다.
+
+<details>
+<summary>Claude Code에 MCP 서버 추가</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
 
 <p align="center">제작: <b>Suzatei</b>, <b>Claude</b>. Live2D에서 영감을 받았습니다.</p>
 
