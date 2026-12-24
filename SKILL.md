@@ -49,16 +49,17 @@ Done when: you have looked at every pose picture, and head and feet sit within 1
 
 | Flag | Effect | 日本語 |
 |---|---|---|
-| `--cloth` | Frees skirt and ribbons from the legs. One more call. | スカートとリボンを脚から分ける |
+| `--cloth` | Frees skirt and ribbons from the legs, so that the front hem, rear skirt and ribbons sway. One more call. | スカートとリボンを脚から分け、裾まで揺らす |
+| `--stiff-arms` | Long sleeves sway below the hands by default. This keeps them still: use it when a wide prop held in the hand bends like cloth. | 長い袖は手より下が自然に揺れる。幅のある持ち物まで揺れるときに止める |
 | `--pose NAME=PICTURE` | One arm pose, resting pose first. One call each. | 腕のポーズ。待機を先頭に |
 | `--raised NAME=L\|R` | The arm that waves, on the character's own side: R is on the viewer's left. | 振る腕。キャラクターから見た左右 |
 | `--prop NAME=WORDS` | What the hands hold, so that it moves on its own. | 手に持つ物 |
 | `--expressions` | Closed eyes, smiling eyes and open mouth drawn in the art's own style. Three Grsai image edits, needs `GRSAI_API_KEY`. | 目と口を元の画風で描く |
 
-These calls cost money: three for figure, head and eyes, plus the flags above. Tell the user the number of calls before starting. Each takes 1 to 5 minutes, so run it in the background. Finished calls are cached in `out/name/raw/`, and the same command continues from there for free. Without `--expressions` the eyes and mouth are simple painted shapes, which look crude next to detailed art. Models, prices, and what to do when a balance runs out: [docs/providers.md](docs/providers.md).
+These calls cost money: three for figure, head and eyes (four with `-p grsai-nb3`), plus the flags above. Tell the user the number of calls before starting. Each takes 1 to 5 minutes, so run it in the background. Finished calls are cached in `out/name/raw/`, and the same command continues from there for free. Without `--expressions` the eyes and mouth are simple painted shapes, which look crude next to detailed art. Models, prices, and what to do when a balance runs out: [docs/providers.md](docs/providers.md).
 
 - Exit code 3: the model chose its own layers. Look at the `contact.jpg` it names, fill in `names.json` beside it, rerun.
-- Existing layers: `import-folder` (full-canvas PNGs named after parts, `sleeves@wave.png` for a pose) or `import-psd` (See-through names are understood). Both take `--expressions`.
+- Existing layers: `import-folder` (full-canvas PNGs named after parts, `sleeves@wave.png` for a pose) or `import-psd` (See-through names are understood). Both take `--expressions` and `--stiff-arms`.
 - A layer without transparency is cut out through EnjakuAi (`ENJAKUAI_MODEL_KEY`) automatically.
 
 Done when: you have looked at every layer in `contact.jpg` and every `compare-*.jpg`. Back hair is closed behind the face, the bare face has no features left, irises are full discs, sleeves carry no ribbon, hands carry no sleeve, and `lash_*` and `mouth_inside` hold nothing but the stroke itself (a jaw or ear outline left in them doubles the line on the face).
