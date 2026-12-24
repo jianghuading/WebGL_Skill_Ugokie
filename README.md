@@ -34,6 +34,27 @@
 
 Ugokie (動き絵, “moving picture”) turns a single character illustration into a **Live2D-style** character for websites and games. An image model splits the art into transparent layers, Python repairs and rigs them, and a small WebGL2 engine brings them to life. Use it as a [Claude Code](https://claude.com/claude-code) skill or on its own.
 
+## Works with EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) is an AI studio by the maker of Ugokie: chat, images, video and role play with one account and one key. Enjaku-chan, the character above, is its mascot.
+
+- **Cut-outs**: whenever Ugokie has to remove a background, EnjakuAi does it.
+- **Character art**: generate the illustration with the Agent in the EnjakuAi app, or from Claude Code through its MCP server, then bring it to life with Ugokie.
+
+Layer splitting and drawn expressions run on the services listed in [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>Add the MCP server to Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## Features
 
 - **Moves by itself**: breathing, blinking, swinging hair and cloth, and a new action every few seconds.
@@ -107,22 +128,6 @@ In English with Japanese notes.
 | [docs/poses.md](docs/poses.md) | Prompts for arm poses |
 | [docs/fixing.md](docs/fixing.md) | What to do when something looks wrong |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development and pull requests |
-
-## Works with EnjakuAi
-
-[**EnjakuAi**](https://www.enjakuai.com) is an AI studio by the maker of Ugokie: chat, images, video and role play with one account and one key. Enjaku-chan, the character above, is its mascot.
-
-- **Cut-outs**: whenever Ugokie has to remove a background, EnjakuAi does it.
-- **Character art**: generate the illustration with the Agent in the EnjakuAi app, or from Claude Code through its MCP server, then bring it to life with Ugokie.
-
-Add the MCP server to Claude Code:
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-Layer splitting and drawn expressions run on the services listed in [docs/providers.md](docs/providers.md).
 
 ## Limits
 
