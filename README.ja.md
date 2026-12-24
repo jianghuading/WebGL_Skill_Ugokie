@@ -74,7 +74,7 @@ DeepSeek などのモデルも、上のツールでモデルとして選べば�
 ## 自分の絵を使う
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 ## 制限
 
 - 正面の絵 1 枚なので、頭の回転は最大 30 度ほどです。
-- 実験的な機能：`atlas-nb3` と `grsai-isolate` 以外のレイヤー分けモデル、Godot と Unity でのスプライトシート。
+- 実験的な機能：`atlas-nb3`、`grsai-nb3`、`grsai-isolate` 以外のレイヤー分けモデル、Godot と Unity でのスプライトシート。
 
 ## ライセンス
 
