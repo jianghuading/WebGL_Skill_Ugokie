@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="Una imagen se convierte en 44 capas y luego en un personaje que saluda y se inclina solo"></p>
 
-Ugokie (動き絵, «imagen en movimiento») convierte una sola ilustración en un personaje de **estilo Live2D** para sitios web y juegos. Un modelo de imagen separa el dibujo en capas transparentes, Python las repara y crea el rig, y un pequeño motor WebGL2 les da vida. Se usa como skill de [Claude Code](https://claude.com/claude-code) o por separado.
+Ugokie (動き絵, «imagen en movimiento») convierte una sola ilustración en un personaje de **estilo Live2D** para sitios web y juegos. Un modelo de imagen separa el dibujo en capas transparentes, Python las repara y crea el rig, y un pequeño motor WebGL2 les da vida. Se usa como skill en Codex, Gemini CLI, Antigravity, OpenCode, Claude Code y otros agentes de IA, o por separado.
 
 ## Características
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Después abre <http://127.0.0.1:8765/studio/>
 
-## Instalar como skill de Claude Code
+## Instalar como skill de agente
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-Crea `.venv` en esa carpeta como arriba y pídele a Claude Code:
+Crea `.venv` en esa carpeta como arriba y pídele a tu agente:
 
-> Usa /ugokie para dar vida a este personaje en mi sitio web.
+> Usa el skill ugokie para dar vida a este personaje en mi sitio web.
+
+DeepSeek y otros modelos también sirven: elígelos como modelo dentro de una de estas herramientas.
 
 ## Usa tu propio dibujo
 
@@ -126,15 +132,25 @@ En inglés, con notas en japonés.
 [**EnjakuAi**](https://www.enjakuai.com) es un estudio de IA del autor de Ugokie: chat, imágenes, vídeo y juego de rol con una sola cuenta y una sola clave. Enjaku-chan, el personaje de arriba, es su mascota.
 
 - **Recortes**: cuando Ugokie tiene que quitar un fondo, lo hace EnjakuAi.
-- **Dibujo del personaje**: genera la ilustración con el Agent de la aplicación EnjakuAi, o desde Claude Code con su servidor MCP, y dale vida con Ugokie.
+- **Dibujo del personaje**: genera la ilustración con el Agent de la aplicación EnjakuAi, o desde tu agente de IA con su servidor MCP, y dale vida con Ugokie.
 
 La separación en capas y las expresiones dibujadas usan los servicios de [docs/providers.md](docs/providers.md).
 
 <details>
-<summary>Añadir el servidor MCP a Claude Code</summary>
+<summary>Añadir el servidor MCP a tu agente de IA</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
