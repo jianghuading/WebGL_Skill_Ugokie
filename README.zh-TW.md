@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="一張圖拆成 44 個圖層，再變成會自己揮手、鞠躬的角色"></p>
 
-Ugokie（動き絵，意思是「會動的畫」）把一張角色立繪變成 **Live2D 風格**的角色，用在網站和遊戲裡。影像模型把畫拆成透明圖層，Python 負責修補和綁定，再由一個小巧的 WebGL2 引擎讓角色動起來。可以當作 [Claude Code](https://claude.com/claude-code) 的 skill 使用，也可以單獨使用。
+Ugokie（動き絵，意思是「會動的畫」）把一張角色立繪變成 **Live2D 風格**的角色，用在網站和遊戲裡。影像模型把畫拆成透明圖層，Python 負責修補和綁定，再由一個小巧的 WebGL2 引擎讓角色動起來。可以當作 skill 裝進 Codex、Gemini CLI、Antigravity、OpenCode、Claude Code 等 AI 助理，也可以單獨使用。
 
 ## 特色
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 然後開啟 <http://127.0.0.1:8765/studio/>
 
-## 安裝為 Claude Code skill
+## 安裝為 AI 助理的 skill
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-在那個資料夾裡依上面的方法建立 `.venv`，然後對 Claude Code 說：
+在那個資料夾裡依上面的方法建立 `.venv`，然後對你的 AI 助理說：
 
-> 用 /ugokie 讓這個角色在我的網站上動起來。
+> 用 ugokie skill 讓這個角色在我的網站上動起來。
+
+DeepSeek 等其他模型也能用：在上面任一工具裡把它選為模型即可。
 
 ## 使用自己的畫
 
@@ -126,15 +132,25 @@ document.querySelector('ugokie-character').puppet.play('wave');
 [**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者開發的 AI 創作平台：對話、生圖、影片、角色扮演，一個帳號、一個金鑰就能全部使用。上面的焰雀醬就是它的形象角色。
 
 - **去背**：Ugokie 需要去掉背景時，用的都是 EnjakuAi。
-- **生成立繪**：可以用 EnjakuAi App 裡的 Agent，或在 Claude Code 裡透過它的 MCP 生成角色圖，再交給 Ugokie 動起來。
+- **生成立繪**：可以用 EnjakuAi App 裡的 Agent，或在你的 AI 助理裡透過它的 MCP 生成角色圖，再交給 Ugokie 動起來。
 
 拆圖層和繪製表情使用 [docs/providers.md](docs/providers.md) 裡列出的服務。
 
 <details>
-<summary>把 MCP 加入 Claude Code</summary>
+<summary>把 MCP 加入你的 AI 助理</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
