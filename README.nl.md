@@ -8,7 +8,7 @@
 <p align="center">Eén illustratie wordt een personage dat vanzelf beweegt.</p>
 
 <p align="center">
-  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
   <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
   <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
@@ -47,8 +47,8 @@ Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie e
 Geen API-sleutel nodig, alleen Python 3.9 of nieuwer.
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git
-cd ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git
+cd WebGL_Skill_Ugokie
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
@@ -58,7 +58,7 @@ Open daarna <http://127.0.0.1:8765/studio/>
 ## Installeren als Claude Code-skill
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
 Maak in die map `.venv` aan zoals hierboven en vraag Claude Code:
