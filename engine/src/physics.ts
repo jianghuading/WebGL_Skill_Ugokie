@@ -1,0 +1,110 @@
+/**
+ * 髪と布の揺れ。
+ *
+ * 各チェーンは、動く根元からぶら下がる。根元から見ると、各節は根元の加速度で後ろへ振られる
+ * 減衰振動子になる。必要なのは画面上の根元の実際の位置だけなので、根元を動かすものなら
+ * 何でも（振り向き、傾き、体の傾き、腕）、パラメーターごとの重み表なしで揺れる。
+ */
+import { LOOP, type ChainSpec } from './types.ts';
+import { clamp } from './math.ts';
+
+/** 固定の時間刻み。30、60、120 fps のどれでも同じ揺れに見える。 */
+const STEP = 1 / 240;
+const MAX_ANGLE = 0.85;
+
+export class Chain {
+  readonly angles: Float64Array;
+  private readonly spec: ChainSpec;
+  private readonly speed: Float64Array;
+  private rest = 0;
+  private rootX = 0;
+  private rootV = 0;
+  private started = false;
+  private left = 0;
+  private clock = 0;
+
+  constructor(spec: ChainSpec) {
+    this.spec = spec;
+    this.angles = new Float64Array(spec.segments.length);
+    this.speed = new Float64Array(spec.segments.length);
+  }
+
+  reset(): void {
+    this.angles.fill(0);
+    this.speed.fill(0);
+    this.started = false;
+    this.left = 0;
+  }
+
+  /** そよ風のある時点へ移る。揺れはそこへ落ち着いていく。 */
+  seek(seconds: number): void { this.clock = seconds; }
+
+  /**
+   * @param rootX 根元の水平位置（頭の半径単位）
+   * @param roll  チェーンが付いている物の回転（ラジアン）
+   */
+  update(rootX: number, roll: number, dt: number): void {
+    if (!(dt > 0)) return;
+    const time = Math.min(dt, 0.1);
+    if (!this.started) {
+      this.rootX = rootX;
+      this.rootV = 0;
+      this.started = true;
+    }
+    const v = (rootX - this.rootX) / time;
+    const accel = clamp((v - this.rootV) / time, -160, 160);
+    this.rootX = rootX;
+    this.rootV = v;
+    // 時計回りに傾くと、垂れた先端は左へ動く。重力がそれを右へ、まっすぐ下へ戻す。
+    this.rest = roll * this.spec.gravity;
+
+    this.left += time;
+    while (this.left >= STEP) {
+      this.left -= STEP;
+      this.clock += STEP;
+      this.tick(accel);
+    }
+  }
+
+  private tick(accel: number): void {
+    const { segments, inertia, breeze = 0 } = this.spec;
+    const turn = 2 * Math.PI * (this.clock / LOOP + (this.spec.phase ?? 0));
+    const wind = breeze * (Math.sin(turn * 2) + 0.45 * Math.sin(turn * 3 + 1));
+    let parent = this.rest + wind;
+    for (let i = 0; i < segments.length; i++) {
+      const w = 2 * Math.PI * segments[i].hz;
+      const pull = w * w * (parent - this.angles[i]);
+      const drag = 2 * segments[i].damping * w * this.speed[i];
+      this.speed[i] += (pull - drag - accel * inertia) * STEP;
+      this.angles[i] += this.speed[i] * STEP;
+      if (Math.abs(this.angles[i]) > MAX_ANGLE) {
+        this.angles[i] = clamp(this.angles[i], -MAX_ANGLE, MAX_ANGLE);
+        this.speed[i] = 0;
+      }
+      parent = this.angles[i];
+    }
+  }
+
+  /** 時刻 `t`（0 根元 .. 1 先端）での波の横ずれ（頭の半径単位）。`u` で幅方向に変化させる。 */
+  ripple(t: number, u = 0): number {
+    const { ripple, phase = 0 } = this.spec;
+    if (!ripple || t <= 0) return 0;
+    const at = 2 * Math.PI * ((this.clock / LOOP + phase) * ripple.speed - t * ripple.waves + u);
+    return ripple.size * Math.pow(Math.min(t, 1), 1.4) * Math.sin(at);
+  }
+
+  /** 指定した長さの毛束の、`t`（0 根元 .. 1 先端）での横ずれ。 */
+  offset(t: number, length: number): number {
+    const n = this.angles.length;
+    const pos = clamp(t, 0, 1) * n;
+    let x = 0;
+    for (let i = 0; i < n; i++) {
+      const covered = clamp(pos - i, 0, 1);
+      if (covered <= 0) break;
+      // 前の節の角度から始まる曲がりを積分すると、毛束がなめらかな曲線になる。
+      const from = i === 0 ? 0 : this.angles[i - 1];
+      x += from * covered + ((this.angles[i] - from) * covered * covered) / 2;
+    }
+    return (x / n) * length;
+  }
+}
