@@ -74,7 +74,7 @@ DeepSeek en andere modellen werken ook: kies ze als model in een van deze tools.
 ## Je eigen tekening gebruiken
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ In het Engels, met Japanse notities.
 ## Beperkingen
 
 - Eén vooraanzicht: het hoofd draait hooguit ongeveer 30 graden.
-- Experimenteel: andere lagenmodellen dan `atlas-nb3` en `grsai-isolate`, en spritesheets in Godot en Unity.
+- Experimenteel: andere lagenmodellen dan `atlas-nb3`, `grsai-nb3` en `grsai-isolate`, en spritesheets in Godot en Unity.
 
 ## Licentie
 
