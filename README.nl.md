@@ -34,6 +34,27 @@
 
 Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie een personage in **Live2D-stijl** voor websites en games. Een beeldmodel splitst de tekening in transparante lagen, Python herstelt en rigt ze, en een kleine WebGL2-engine brengt ze tot leven. Te gebruiken als skill voor [Claude Code](https://claude.com/claude-code) of los.
 
+## Samen met EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) is een AI-studio van de maker van Ugokie: chat, beelden, video en rollenspel met één account en één sleutel. Enjaku-chan, het personage hierboven, is de mascotte.
+
+- **Vrijstaand maken**: als Ugokie een achtergrond moet verwijderen, doet EnjakuAi dat.
+- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit Claude Code via de MCP-server, en breng haar tot leven met Ugokie.
+
+Het splitsen in lagen en de getekende uitdrukkingen gebruiken de diensten in [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>De MCP-server aan Claude Code toevoegen</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## Functies
 
 - **Beweegt vanzelf**: ademen, knipperen, zwierend haar en stof, en om de paar seconden een nieuwe actie.
@@ -107,22 +128,6 @@ In het Engels, met Japanse notities.
 | [docs/poses.md](docs/poses.md) | Prompts voor armhoudingen |
 | [docs/fixing.md](docs/fixing.md) | Wat te doen als iets er verkeerd uitziet |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ontwikkeling en pull requests |
-
-## Samen met EnjakuAi
-
-[**EnjakuAi**](https://www.enjakuai.com) is een AI-studio van de maker van Ugokie: chat, beelden, video en rollenspel met één account en één sleutel. Enjaku-chan, het personage hierboven, is de mascotte.
-
-- **Vrijstaand maken**: als Ugokie een achtergrond moet verwijderen, doet EnjakuAi dat.
-- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit Claude Code via de MCP-server, en breng haar tot leven met Ugokie.
-
-De MCP-server aan Claude Code toevoegen:
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-Het splitsen in lagen en de getekende uitdrukkingen gebruiken de diensten in [docs/providers.md](docs/providers.md).
 
 ## Beperkingen
 
