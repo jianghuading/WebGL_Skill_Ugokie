@@ -101,9 +101,15 @@ class Provider:
     env = ""
     #: 要求したレイヤーを、要求した順番どおりに返すか。
     follows_order = False
+    #: 枚数は合っていても順番が入れ替わることがあるか。あれば絵を見て見分ける。
+    mixes_order = False
     #: 拡大やずれが起こりうるので、入力への位置合わせが必要か。
     drifts = False
     max_layers = 6
+    #: 全身を、奥と手前の 2 回に分けて頼むか。腕の下まで描かせるため。
+    two_sets = False
+    #: 透明な絵を渡すときに敷く色。
+    backdrop = (236, 236, 236)
     note = ""
 
     def key(self) -> str:
@@ -307,18 +313,85 @@ class GeminiNanoBanana3(Provider):
         return found
 
 
-class GrsaiIsolate(Provider):
+class _Grsai(Provider):
+    env = "GRSAI_API_KEY"
+    base = "https://grsaiapi.com/v1/api"
+    model = "nano-banana-3"
+    ratios = {"1:1": 1, "3:4": 3 / 4, "2:3": 2 / 3, "9:16": 9 / 16, "4:3": 4 / 3}
+
+    def ratio(self, image: Image.Image) -> str:
+        return min(self.ratios, key=lambda k: abs(self.ratios[k] - image.width / image.height))
+
+    def run(self, image: Image.Image, prompt: str, minutes: int = 10) -> List[str]:
+        """1 回の生成。返った画像のアドレスを順番どおりに返す。"""
+        auth = {"Authorization": f"Bearer {self.key()}"}
+        job = call_json(f"{self.base}/generate", auth, {
+            "model": self.model, "prompt": prompt, "replyType": "async", "images": [data_uri(image)],
+            "aspectRatio": self.ratio(image), "imageSize": "2K"})
+        if not job.get("id") or job.get("status") in ("failed", "violation"):
+            raise ProviderError(f"Grsai refused: {str(job.get('error') or job.get('msg'))[:300]}")
+        deadline = time.time() + minutes * 60
+        while time.time() < deadline:
+            time.sleep(3)
+            state = call_json(f"{self.base}/result?id={urllib.parse.quote(str(job['id']))}", auth, tries=4)
+            if state.get("status") == "succeeded":
+                return [r["url"] for r in state.get("results") or []]
+            if state.get("status") in ("failed", "violation"):
+                raise ProviderError(f"Grsai {state['status']}: {str(state.get('error'))[:300]}")
+        raise ProviderError(f"Grsai job {job['id']} is still running after {minutes} minutes")
+
+
+class GrsaiNanoBanana3(_Grsai):
+    """1 回の呼び出しで、透明レイヤーを何枚も返してもらう。"""
+    id = "grsai-nb3"
+    follows_order = True
+    mixes_order = True
+    drifts = True
+    two_sets = True
+    backdrop = (150, 160, 175)
+    note = "Nano Banana 3 on Grsai. Splits the figure in two calls, so that nothing is missing under the arms."
+    ask = ("Decompose this image into exactly {count} separate full-canvas PNG images with real alpha transparency, "
+           "one image per layer, back to front.\n{rules}\nEach thing belongs to exactly one layer. When an item is "
+           "listed in one layer, erase it from all the others and paint what is behind it.\n{layers}")
+
+    def settings(self):
+        return {"id": self.id, "model": self.model, "rules": RULES, "ask": self.ask}
+
+    def framed(self, image: Image.Image):
+        """対応する縦横比になるまで縁を足した絵と、その中での元の絵の位置（割合）。"""
+        want, (w, h) = self.ratios[self.ratio(image)], image.size
+        if abs(w / h / want - 1) < 0.01:
+            return image, (0.0, 0.0, 1.0, 1.0)
+        wide, tall = max(w, round(h * want)), max(h, round(w / want))
+        x, y = (wide - w) // 2, (tall - h) // 2
+        out = Image.new("RGB", (wide, tall), image.convert("RGB").getpixel((0, 0)))
+        out.paste(image, (x, y))
+        return out, (x / wide, y / tall, (x + w) / wide, (y + h) / tall)
+
+    def split(self, image, slots):
+        self.key()
+        picture, (x0, y0, x1, y1) = self.framed(image)
+        urls = self.run(picture, self.ask.format(count=len(slots), rules=RULES, layers=numbered(slots)), minutes=15)
+        if len(urls) < 2:
+            raise ProviderError("Grsai returned one flat picture instead of layers; run the same command again")
+
+        def one(url):
+            layer = fetch_image(url)
+            w, h = layer.size
+            return RawLayer(layer.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h))))
+
+        with ThreadPoolExecutor(4) as pool:
+            return list(pool.map(one, urls))
+
+
+class GrsaiIsolate(_Grsai):
     """レイヤーモデルの代わりに普通の画像編集を使う。1 レイヤーにつき 1 回、他をすべて消してもらう。
 
     返る絵は不透明なので、無地の背景は呼び出し側で切り抜く。"""
     id = "grsai-isolate"
-    env = "GRSAI_API_KEY"
     follows_order = True
     drifts = True
-    base = "https://grsaiapi.com/v1/api"
-    model = "nano-banana-3"
     note = "Nano Banana 3 image editing on Grsai, one call per layer; also needs ENJAKUAI_MODEL_KEY for cut-outs."
-    ratios = {"1:1": 1, "3:4": 3 / 4, "2:3": 2 / 3, "9:16": 9 / 16, "4:3": 4 / 3}
     ask = ("Edit the attached illustration into one layer for 2D puppet animation. Keep {what}. Erase everything else. "
            "What stays keeps its exact position, scale, line art, colours and shading in the same full frame: do not "
            "zoom, crop, rotate or recentre it. Where something else covered it, paint the hidden part complete in the "
@@ -328,22 +401,7 @@ class GrsaiIsolate(Provider):
         return {"id": self.id, "model": self.model, "ask": self.ask}
 
     def edit(self, image: Image.Image, prompt: str) -> Image.Image:
-        auth = {"Authorization": f"Bearer {self.key()}"}
-        ratio = min(self.ratios, key=lambda k: abs(self.ratios[k] - image.width / image.height))
-        job = call_json(f"{self.base}/generate", auth, {
-            "model": self.model, "prompt": prompt, "replyType": "async", "images": [data_uri(image)],
-            "aspectRatio": ratio, "imageSize": "2K"})
-        if not job.get("id") or job.get("status") in ("failed", "violation"):
-            raise ProviderError(f"Grsai refused: {str(job.get('error') or job.get('msg'))[:300]}")
-        deadline = time.time() + 600
-        while time.time() < deadline:
-            time.sleep(3)
-            state = call_json(f"{self.base}/result?id={urllib.parse.quote(str(job['id']))}", auth, tries=4)
-            if state.get("status") == "succeeded":
-                return fetch_image(state["results"][0]["url"])
-            if state.get("status") in ("failed", "violation"):
-                raise ProviderError(f"Grsai {state['status']}: {str(state.get('error'))[:300]}")
-        raise ProviderError("Grsai is still running after 10 minutes")
+        return fetch_image(self.run(image, prompt)[0])
 
     def split(self, image, slots):
         from . import matte  # matte がこのモジュールを import するため、ここで読み込む
@@ -362,5 +420,5 @@ class GrsaiIsolate(Provider):
             return list(pool.map(one, slots))
 
 
-PROVIDERS = {p.id: p for p in (AtlasNanoBanana3(), AtlasSeedream(), FalQwenLayered(), FalIdeogram(), GeminiNanoBanana3(),
-                               GrsaiIsolate())}
+PROVIDERS = {p.id: p for p in (AtlasNanoBanana3(), AtlasSeedream(), FalQwenLayered(), FalIdeogram(), GrsaiNanoBanana3(),
+                               GeminiNanoBanana3(), GrsaiIsolate())}
