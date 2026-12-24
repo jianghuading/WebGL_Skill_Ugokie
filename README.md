@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="One picture becomes 44 layers, and then a character that waves and bows by herself"></p>
 
-Ugokie (動き絵, “moving picture”) turns a single character illustration into a **Live2D-style** character for websites and games. An image model splits the art into transparent layers, Python repairs and rigs them, and a small WebGL2 engine brings them to life. Use it as a [Claude Code](https://claude.com/claude-code) skill or on its own.
+Ugokie (動き絵, “moving picture”) turns a single character illustration into a **Live2D-style** character for websites and games. An image model splits the art into transparent layers, Python repairs and rigs them, and a small WebGL2 engine brings them to life. Use it as a skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code and other AI agents, or on its own.
 
 ## Features
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Then open <http://127.0.0.1:8765/studio/>
 
-## Install as a Claude Code skill
+## Install as an agent skill
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-Create `.venv` in that folder as above, then ask:
+Create `.venv` in that folder as above, then ask your agent:
 
-> Use /ugokie to bring this character to life for my website.
+> Use the ugokie skill to bring this character to life for my website.
+
+DeepSeek and other models work too: select them as the model inside one of these tools.
 
 ## Use your own art
 
@@ -126,15 +132,25 @@ In English with Japanese notes.
 [**EnjakuAi**](https://www.enjakuai.com) is an AI studio by the maker of Ugokie: chat, images, video and role play with one account and one key. Enjaku-chan, the character above, is its mascot.
 
 - **Cut-outs**: whenever Ugokie has to remove a background, EnjakuAi does it.
-- **Character art**: generate the illustration with the Agent in the EnjakuAi app, or from Claude Code through its MCP server, then bring it to life with Ugokie.
+- **Character art**: generate the illustration with the Agent in the EnjakuAi app, or from your AI agent through its MCP server, then bring it to life with Ugokie.
 
 Layer splitting and drawn expressions run on the services listed in [docs/providers.md](docs/providers.md).
 
 <details>
-<summary>Add the MCP server to Claude Code</summary>
+<summary>Add the MCP server to your AI agent</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
