@@ -17,6 +17,6 @@ const body = order.map((name) => readFileSync(new URL(`${name}.js`, dist), 'utf8
   .replace(/^export (?=(?:async )?(?:const|function|class)\s+(\w+))/gm, (_, id) => { names.push(id); return ''; })
   .replace(/^export (?:function|const|class)/gm, (m) => m.slice(7))).join('\n');
 if (/^(import|export)\b/m.test(body)) throw new Error('ugokie.js: an import or export was left over');
-const notice = '/*! Ugokie by Suzatei and Claude | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/ugokie */';
+const notice = '/*! Ugokie by Suzatei and Claude | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/WebGL_Skill_Ugokie */';
 writeFileSync(new URL('ugokie.js', dist), `${notice}\n${body}\nexport { ${[...new Set(names)].join(', ')} };\n`);
 console.log('built engine/dist');

@@ -1,4 +1,4 @@
-/*! Ugokie by Suzatei and Claude | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/ugokie */
+/*! Ugokie by Suzatei and Claude | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/WebGL_Skill_Ugokie */
 /** rig.json を書く Python ツールと、このエンジンの間のデータ仕様。 */
 
 
