@@ -74,7 +74,7 @@ DeepSeek 같은 다른 모델도 위 도구 중 하나에서 모델로 선택하
 ## 내 그림 사용하기
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 ## 한계
 
 - 정면 그림 한 장이므로 머리는 최대 약 30도까지 돌아갑니다.
-- 실험적 기능: `atlas-nb3`와 `grsai-isolate` 이외의 레이어 분리 모델, Godot와 Unity에서의 스프라이트 시트.
+- 실험적 기능: `atlas-nb3`, `grsai-nb3`와 `grsai-isolate` 이외의 레이어 분리 모델, Godot와 Unity에서의 스프라이트 시트.
 
 ## 라이선스
 
