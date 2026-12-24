@@ -16,8 +16,9 @@ Code comments are in Japanese; names, messages and docs are in English.
 
 | Step | Where | What |
 |---|---|---|
-| Split | `ugokie/split.py`, `providers.py` | Three calls (figure, head, eyes), plus cloth and arm poses; layers are registered back to the source |
+| Split | `ugokie/split.py`, `providers.py`, `order.py`, `mend.py` | Three calls (figure, head, eyes), plus cloth and arm poses; layers are registered back to the source. A provider with `two_sets` gets the figure in two calls, mended against the source |
 | Repair | `ugokie/parts.py`, `expressions.py` | Closes holes behind the face, removes repeated ribbons and skin, extracts drawn expressions |
+| Cloth | `ugokie/cloth.py` | Frees the front hem and the sleeves below the hands, and extends the cloth behind them so that no background shows |
 | Rig | `ugokie/rig.py` | Measures joints from the pixels and writes `rig.json` |
 | Animate | `engine/src/` | Mesh deformation, damped-oscillator physics, soft clipping, whole-figure fades |
 
