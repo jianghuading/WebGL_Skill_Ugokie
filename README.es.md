@@ -8,7 +8,7 @@
 <p align="center">Una ilustración se convierte en un personaje que se mueve solo.</p>
 
 <p align="center">
-  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
   <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
   <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
@@ -47,8 +47,8 @@ Ugokie (動き絵, «imagen en movimiento») convierte una sola ilustración en 
 No hace falta clave de API, solo Python 3.9 o posterior.
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git
-cd ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git
+cd WebGL_Skill_Ugokie
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
@@ -58,7 +58,7 @@ Después abre <http://127.0.0.1:8765/studio/>
 ## Instalar como skill de Claude Code
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
 Crea `.venv` en esa carpeta como arriba y pídele a Claude Code:
