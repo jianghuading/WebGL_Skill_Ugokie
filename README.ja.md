@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="1 枚の絵が 44 枚のレイヤーになり、ひとりでに手を振り、おじぎをするキャラクターになる"></p>
 
-Ugokie（動き絵・うごきえ）は、1 枚の立ち絵を、ウェブサイトやゲームで動く **Live2D 風**のキャラクターにします。画像モデルが絵を透明レイヤーに分け、Python が補修とリグ付けを行い、小さな WebGL2 エンジンが動かします。[Claude Code](https://claude.com/claude-code) のスキルとしても、単体でも使えます。
+Ugokie（動き絵・うごきえ）は、1 枚の立ち絵を、ウェブサイトやゲームで動く **Live2D 風**のキャラクターにします。画像モデルが絵を透明レイヤーに分け、Python が補修とリグ付けを行い、小さな WebGL2 エンジンが動かします。Codex、Gemini CLI、Antigravity、OpenCode、Claude Code などの AI エージェントのスキルとしても、単体でも使えます。
 
 ## 特長
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 次のアドレスを開きます： <http://127.0.0.1:8765/studio/>
 
-## Claude Code のスキルとして入れる
+## AI エージェントのスキルとして入れる
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-そのフォルダーで上と同じように `.venv` を作り、Claude Code に頼みます。
+そのフォルダーで上と同じように `.venv` を作り、使っているエージェントに頼みます。
 
-> /ugokie を使って、このキャラクターをサイト用に動くようにして。
+> ugokie スキルを使って、このキャラクターをサイト用に動くようにして。
+
+DeepSeek などのモデルも、上のツールでモデルとして選べば使えます。
 
 ## 自分の絵を使う
 
@@ -126,15 +132,25 @@ document.querySelector('ugokie-character').puppet.play('wave');
 [**EnjakuAi**](https://www.enjakuai.com) は、Ugokie の作者が開発する AI 制作プラットフォームです。チャット、画像、動画、ロールプレイを、1 つのアカウントと 1 つのキーで使えます。上の「焰雀酱」はそのマスコットです。
 
 - **切り抜き**：Ugokie が背景を取り除くときは、すべて EnjakuAi を使います。
-- **立ち絵の生成**：EnjakuAi アプリの Agent、または Claude Code から MCP サーバー経由で絵を生成し、Ugokie で動かせます。
+- **立ち絵の生成**：EnjakuAi アプリの Agent、またはお使いの AI エージェントから MCP サーバー経由で絵を生成し、Ugokie で動かせます。
 
 レイヤー分けと表情の描画には、[docs/providers.md](docs/providers.md) にあるサービスを使います。
 
 <details>
-<summary>MCP サーバーを Claude Code に追加</summary>
+<summary>MCP サーバーを AI エージェントに追加</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
