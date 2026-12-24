@@ -1,0 +1,140 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="Ugokie" width="380">
+  </picture>
+</p>
+
+<p align="center">一张立绘，变成自己会动的角色。</p>
+
+<p align="center">
+  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
+  <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
+  <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
+  <a href="engine/src"><img alt="WebGL2, no dependencies" src="https://img.shields.io/badge/engine-WebGL2%2C_0_dependencies-4c9a2a"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <b>简体中文</b> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.de.md">Deutsch</a><br>
+  <a href="README.fr.md">Français</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.it.md">Italiano</a> |
+  <a href="README.nl.md">Nederlands</a> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.ru.md">Русский</a>
+</p>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="一张图拆成 44 个图层，再变成会自己挥手、鞠躬的角色"></p>
+
+Ugokie（動き絵，意思是“会动的画”）把一张角色立绘变成 **Live2D 风格**的角色，用在网站和游戏里。图像模型把画拆成透明图层，Python 负责修补和绑定，再由一个小巧的 WebGL2 引擎让角色动起来。可以当作 [Claude Code](https://claude.com/claude-code) 的 skill 使用，也可以单独使用。
+
+## 特点
+
+- **自己会动**：呼吸、眨眼、头发和衣摆飘动，每隔几秒换一个动作。
+- **拆层模型可选**：Nano Banana 3、Seedream 5.5、Qwen-Image-Layered、Ideogram Layerize，或 See-through 导出的 PSD。
+- **表情单独绘制**：闭眼、笑眼和张嘴可以按原画的风格画出来。
+- **可以直接用在游戏里**：在 PixiJS、Phaser、Three.js 里实时播放；为 Godot 和 Unity 导出透明序列帧图。
+- **体贴访客**：不在画面里时自动休息；访客设置了“减弱动态效果”时保持静止。
+
+## 试一试
+
+不需要 API Key，只要 Python 3.9 或更新版本。
+
+```bash
+git clone https://github.com/jianghuading/ugokie.git
+cd ugokie
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m ugokie serve
+```
+
+然后打开 <http://127.0.0.1:8765/studio/>
+
+## 安装为 Claude Code skill
+
+```bash
+git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+```
+
+在那个文件夹里按上面的方法创建 `.venv`，然后对 Claude Code 说：
+
+> 用 /ugokie 让这个角色在我的网站上动起来。
+
+## 使用自己的画
+
+```bash
+export ATLASCLOUD_API_KEY=...
+.venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
+.venv/bin/python -m ugokie export out/hero/rig.json -o out/web
+```
+
+这些是第三方服务的付费调用，你的图片会上传到你选择的服务。已完成的调用会缓存。
+
+已经有图层？那就不需要模型：
+
+```bash
+.venv/bin/python -m ugokie import-folder my-layers -o out/character
+.venv/bin/python -m ugokie import-psd character.psd -o out/character
+```
+
+## 放到网页上
+
+```html
+<script type="module" src="ugokie.js"></script>
+<ugokie-character src="rig.json" label="Character name" style="height:80vh"></ugokie-character>
+```
+
+```js
+document.querySelector('ugokie-character').puppet.play('wave');
+```
+
+请通过 HTTP 访问这个文件夹。用 `--single` 导出的文件可以直接双击打开。
+
+## 文档
+
+文档为英文，附日文说明。
+
+| | |
+|---|---|
+| [SKILL.md](SKILL.md) | 完整流程 |
+| [docs/formats.md](docs/formats.md) | 导出格式、全部接口，以及各游戏引擎的代码 |
+| [docs/providers.md](docs/providers.md) | 模型、密钥和价格 |
+| [docs/poses.md](docs/poses.md) | 手臂姿势的提示词 |
+| [docs/fixing.md](docs/fixing.md) | 画面不对时怎么修 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 参与开发和提交 PR |
+
+## 搭配 EnjakuAi 使用
+
+[**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者开发的 AI 创作平台：对话、生图、视频、角色扮演，一个账号、一个密钥就能全部使用。上面的焰雀酱就是它的形象角色。
+
+- **抠图**：Ugokie 需要去掉背景时，用的都是 EnjakuAi。
+- **生成立绘**：可以用 EnjakuAi App 里的 Agent，或在 Claude Code 里通过它的 MCP 生成角色图，再交给 Ugokie 动起来。
+
+把 MCP 添加到 Claude Code：
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+拆图层和绘制表情使用 [docs/providers.md](docs/providers.md) 里列出的服务。
+
+## 限制
+
+- 只有一张正面图，头部最多转动约 30 度。
+- 实验性功能：`atlas-nb3` 和 `grsai-isolate` 以外的拆层模型，以及在 Godot 和 Unity 里使用序列帧图。
+
+## 许可证
+
+- **开源使用：免费。** [AGPL-3.0](LICENSE)：发布作品，或通过网络提供给用户使用时，必须用同样的许可证公开完整源代码。
+- **闭源使用：付费。** 不公开源代码的产品、游戏、App 和网站需要[商业授权](COMMERCIAL.md)。
+- **不包含角色图片。** 这里展示的角色“焰雀酱”不能拿去使用，见[图片说明](examples/enjaku-chan/LICENSE.md)。用你自己的画做出来的内容归你。
+
+<p align="center">作者：<b>Suzatei</b> 和 <b>Claude</b>。灵感来自 Live2D。</p>
+
+<p align="center"><sub>本项目独立开发，与 Live2D 公司无关，也未获其认可。“Live2D”是该公司的商标。Ugokie 使用自己的格式，不读取也不生成 Cubism 的 <code>.moc3</code> 文件。</sub></p>
