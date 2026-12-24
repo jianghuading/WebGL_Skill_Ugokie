@@ -34,6 +34,27 @@
 
 Ugokie (動き絵, « image qui bouge ») transforme une seule illustration de personnage en personnage de **style Live2D** pour les sites web et les jeux. Un modèle d’image découpe le dessin en calques transparents, Python les répare et les articule, et un petit moteur WebGL2 leur donne vie. Utilisable comme skill [Claude Code](https://claude.com/claude-code) ou seul.
 
+## Avec EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) est un studio d’IA créé par l’auteur d’Ugokie : discussion, images, vidéos et jeu de rôle avec un seul compte et une seule clé. Enjaku-chan, le personnage ci-dessus, est sa mascotte.
+
+- **Détourage** : quand Ugokie doit retirer un arrière-plan, c’est EnjakuAi qui s’en charge.
+- **Dessin du personnage** : générez l’illustration avec l’Agent de l’application EnjakuAi, ou depuis Claude Code avec son serveur MCP, puis animez-la avec Ugokie.
+
+La découpe en calques et les expressions dessinées utilisent les services indiqués dans [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>Ajouter le serveur MCP à Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## Fonctionnalités
 
 - **Bouge tout seul**: respiration, clignements, cheveux et tissus qui ondulent, et une nouvelle action toutes les quelques secondes.
@@ -107,22 +128,6 @@ En anglais, avec des notes en japonais.
 | [docs/poses.md](docs/poses.md) | Prompts pour les poses des bras |
 | [docs/fixing.md](docs/fixing.md) | Que faire quand quelque chose cloche |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Développement et pull requests |
-
-## Avec EnjakuAi
-
-[**EnjakuAi**](https://www.enjakuai.com) est un studio d’IA créé par l’auteur d’Ugokie : discussion, images, vidéos et jeu de rôle avec un seul compte et une seule clé. Enjaku-chan, le personnage ci-dessus, est sa mascotte.
-
-- **Détourage** : quand Ugokie doit retirer un arrière-plan, c’est EnjakuAi qui s’en charge.
-- **Dessin du personnage** : générez l’illustration avec l’Agent de l’application EnjakuAi, ou depuis Claude Code avec son serveur MCP, puis animez-la avec Ugokie.
-
-Ajouter le serveur MCP à Claude Code :
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-La découpe en calques et les expressions dessinées utilisent les services indiqués dans [docs/providers.md](docs/providers.md).
 
 ## Limites
 
