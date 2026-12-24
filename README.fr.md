@@ -34,27 +34,6 @@
 
 Ugokie (動き絵, « image qui bouge ») transforme une seule illustration de personnage en personnage de **style Live2D** pour les sites web et les jeux. Un modèle d’image découpe le dessin en calques transparents, Python les répare et les articule, et un petit moteur WebGL2 leur donne vie. Utilisable comme skill [Claude Code](https://claude.com/claude-code) ou seul.
 
-## Avec EnjakuAi
-
-<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
-
-[**EnjakuAi**](https://www.enjakuai.com) est un studio d’IA créé par l’auteur d’Ugokie : discussion, images, vidéos et jeu de rôle avec un seul compte et une seule clé. Enjaku-chan, le personnage ci-dessus, est sa mascotte.
-
-- **Détourage** : quand Ugokie doit retirer un arrière-plan, c’est EnjakuAi qui s’en charge.
-- **Dessin du personnage** : générez l’illustration avec l’Agent de l’application EnjakuAi, ou depuis Claude Code avec son serveur MCP, puis animez-la avec Ugokie.
-
-La découpe en calques et les expressions dessinées utilisent les services indiqués dans [docs/providers.md](docs/providers.md).
-
-<details>
-<summary>Ajouter le serveur MCP à Claude Code</summary>
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-</details>
-
 ## Fonctionnalités
 
 - **Bouge tout seul**: respiration, clignements, cheveux et tissus qui ondulent, et une nouvelle action toutes les quelques secondes.
@@ -139,6 +118,27 @@ En anglais, avec des notes en japonais.
 - **Open source : gratuit.** [AGPL-3.0](LICENSE) : si vous distribuez votre œuvre ou la proposez à des utilisateurs via un réseau, publiez son code source complet sous la même licence.
 - **Code fermé : payant.** Les produits, jeux, applications et sites dont le code reste privé ont besoin d’une [licence commerciale](COMMERCIAL.md).
 - **Les dessins ne sont pas inclus.** Enjaku-chan, le personnage présenté ici, ne peut pas être réutilisé : voir [la notice](examples/enjaku-chan/LICENSE.md). Ce que vous créez à partir de vos dessins vous appartient.
+
+## Avec EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) est un studio d’IA créé par l’auteur d’Ugokie : discussion, images, vidéos et jeu de rôle avec un seul compte et une seule clé. Enjaku-chan, le personnage ci-dessus, est sa mascotte.
+
+- **Détourage** : quand Ugokie doit retirer un arrière-plan, c’est EnjakuAi qui s’en charge.
+- **Dessin du personnage** : générez l’illustration avec l’Agent de l’application EnjakuAi, ou depuis Claude Code avec son serveur MCP, puis animez-la avec Ugokie.
+
+La découpe en calques et les expressions dessinées utilisent les services indiqués dans [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>Ajouter le serveur MCP à Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
 
 <p align="center">Créé par <b>Suzatei</b> et <b>Claude</b>. Inspiré par Live2D.</p>
 
