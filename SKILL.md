@@ -1,0 +1,131 @@
+---
+name: ugokie
+description: Turn one character illustration into a Live2D-style character that moves by itself on a website or in a game. Splits the art into layers (Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, See-through PSD), rigs it, and exports a web tag, a single HTML file or sprite sheets. Use when the user wants a character illustration split into layers, or a Live2D-like idle loop, blinking, waving, or swinging hair and cloth. 日本語：1 枚の立ち絵をレイヤーに分け、Live2D 風に動くキャラクターにする。立ち絵を動かしたい、レイヤー分けしたい、サイトやゲームに置きたいときに使う。
+license: AGPL-3.0-only
+---
+
+# Ugokie（動き絵）
+
+One illustration → arm poses → transparent layers → `rig.json` + `parts/` → a character that moves by itself. Python splits and rigs (`ugokie/`), zero-dependency TypeScript animates (`engine/`), `studio/` is for checking. Inspired by Live2D, with its own rig format instead of Cubism `.moc3` files.
+
+> 日本語：1 枚の立ち絵から、腕のポーズ → 透明レイヤー → リグ → ひとりでに動くキャラクターを作る。Cubism の `.moc3` は書き出さない。
+
+Run everything from this folder with `.venv/bin/python`. If `.venv` is missing:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # 初回だけ
+```
+
+## How it should move
+
+- It **performs by itself**: a resting loop, and every 5 to 9 seconds another action, never the same twice in a row. A click plays the next one at once. The eyes look ahead, wherever the pointer is.
+- At rest the hands are **down, folded at the waist**. A raised or holding pose belongs to an action.
+- Between two arm poses the **whole figure** fades out and in within 0.34 s, and the arms swap while nothing is visible.
+- Closed eyes and the open mouth are **drawings of their own** that switch in one frame.
+- Edges are judged **zoomed in on a dark background**.
+- With the system's reduced-motion setting on, it stands still.
+
+The engine does all of this. New actions go into `ACTIONS` in `engine/src/motion.ts` and follow the same rules.
+
+> 日本語：ひとりでに動く（マウスは追わない）。待機中は手を下ろして腰の前で重ねる。腕が変わるときは全身をフェード。目と口は専用の絵に一瞬で切り替える。縁は暗い背景で拡大して確認する。
+
+## 1. Art and poses
+
+Source: front-facing, full body, head upright, eyes open, mouth closed, nothing in front of the face. Ask the user for art they have the right to use. Then draw the poses from it, changing only the arms: `idle` always, plus `wave` and `hold` for the actions that need them. Prompts and checks: [docs/poses.md](docs/poses.md).
+
+Done when: you have looked at every pose picture, and head and feet sit within 1 px of the source.
+
+> 日本語：正面・全身・目は開き・口は閉じた絵を用意し、腕だけを変えたポーズ絵を描く。頭と足のずれは 1 px 以内。
+
+## 2. Split
+
+```bash
+.venv/bin/python -m ugokie providers     # 使えるモデルとキーの有無
+.venv/bin/python -m ugokie split art.png -o out/name -p atlas-nb3 --cloth \
+  --pose idle=idle.png --pose wave=wave.png --raised wave=R \
+  --pose hold=hold.png --prop "hold=the glowing golden feather with its light" \
+  --expressions
+```
+
+| Flag | Effect | 日本語 |
+|---|---|---|
+| `--cloth` | Frees skirt and ribbons from the legs. One more call. | スカートとリボンを脚から分ける |
+| `--pose NAME=PICTURE` | One arm pose, resting pose first. One call each. | 腕のポーズ。待機を先頭に |
+| `--raised NAME=L\|R` | The arm that waves, on the character's own side: R is on the viewer's left. | 振る腕。キャラクターから見た左右 |
+| `--prop NAME=WORDS` | What the hands hold, so that it moves on its own. | 手に持つ物 |
+| `--expressions` | Closed eyes, smiling eyes and open mouth drawn in the art's own style. Three Grsai image edits, needs `GRSAI_API_KEY`. | 目と口を元の画風で描く |
+
+These calls cost money: three for figure, head and eyes, plus the flags above. Tell the user the number of calls before starting. Each takes 1 to 5 minutes, so run it in the background. Finished calls are cached in `out/name/raw/`, and the same command continues from there for free. Without `--expressions` the eyes and mouth are simple painted shapes, which look crude next to detailed art. Models, prices, and what to do when a balance runs out: [docs/providers.md](docs/providers.md).
+
+- Exit code 3: the model chose its own layers. Look at the `contact.jpg` it names, fill in `names.json` beside it, rerun.
+- Existing layers: `import-folder` (full-canvas PNGs named after parts, `sleeves@wave.png` for a pose) or `import-psd` (See-through names are understood). Both take `--expressions`.
+- A layer without transparency is cut out through EnjakuAi (`ENJAKUAI_MODEL_KEY`) automatically.
+
+Done when: you have looked at every layer in `contact.jpg` and every `compare-*.jpg`. Back hair is closed behind the face, the bare face has no features left, irises are full discs, sleeves carry no ribbon, hands carry no sleeve, and `lash_*` and `mouth_inside` hold nothing but the stroke itself (a jaw or ear outline left in them doubles the line on the face).
+
+> 日本語：有料の呼び出しなので、始める前に回数を伝える。終わった分はキャッシュされ、再実行は無料。全レイヤーを目で確認する。
+
+## 3. Look at it moving
+
+```bash
+.venv/bin/python -m ugokie serve
+```
+
+Open `http://127.0.0.1:8765/studio/?rig=../out/name/rig.json` and switch the background to dark. In the console:
+
+```js
+puppet.stop(); puppet.pose('wave', 1.2)   // 動作をある瞬間で止める
+puppet.pose(null, 0, 3)                   // 待機ループの 3 秒目
+puppet.resume()                           // 再開
+```
+
+Done when: on dark, you have seen the resting loop at several moments and every action at its widest point, zoomed in on eyes, mouth, jaw, cuffs, elbows, hair tips and hems, plus fast clicking and a phone width, with no console errors.
+
+When anything looks wrong: [docs/fixing.md](docs/fixing.md). `examples/enjaku-chan` is a finished character to compare against.
+
+> 日本語：暗い背景で拡大し、全動作の目・口・あご・袖口・毛先を確認する。
+
+## 4. Deliver
+
+The web and browser-game exports contain `ugokie.js`, which is AGPL-3.0. If the user's site or game is closed source, tell them it needs the paid license in [COMMERCIAL.md](COMMERCIAL.md). Sprite sheets contain no code and need none.
+
+> 日本語：ソースを公開しないサイトやゲームに `ugokie.js` を入れるには、有料の商用ライセンスが必要。スプライトシートだけなら不要。
+
+**Website / ウェブサイト**
+
+```bash
+.venv/bin/python -m ugokie export out/name/rig.json -o out/web                  # サイトに置くフォルダー
+.venv/bin/python -m ugokie export out/name/rig.json -o out/name.html --single   # ダブルクリックで開ける 1 ファイル
+```
+
+```html
+<script type="module" src="ugokie.js"></script>
+<ugokie-character src="rig.json" label="Character name" style="height:80vh"></ugokie-character>
+```
+
+It pauses off screen. `element.puppet.play('wave')` triggers an action; the `action` event reports them; `still` freezes it.
+
+**Browser games / ブラウザーゲーム** (PixiJS, Phaser, Three.js): the puppet draws to a canvas that the game uses as a live texture.
+
+```js
+const puppet = await Puppet.load(canvas, 'rig.json');
+puppet.renderer.fixed = [600, 900];  // テクスチャの大きさ
+puppet.autoAction = false;           // ゲームが呼んだ動作だけをする
+puppet.play('wave');                 // 動作
+puppet.expression = 'happy';         // 表情
+puppet.voice = 0.6;                  // 口 0..1、毎フレーム
+puppet.step(seconds);                // ゲームループから毎フレーム
+```
+
+When connecting a character to a page, a game, or a story script or spreadsheet that names its motions, read [docs/formats.md](docs/formats.md) first: every call, copy-ready code for each engine, lip sync, and a table that maps your names to actions and expressions.
+
+> 日本語：ページ・ゲーム・設定表につなぐときは、先に `docs/formats.md` を読む。
+
+**Godot, Unity and others / その他のエンジン**: export transparent sprite sheets with frame data in the studio (Sprite sheets for games). The resting loop is 8 s and seamless; each action is its own sheet.
+
+## Changing the code
+
+```bash
+node --no-warnings engine/build.mjs && node --test engine/test/*.test.ts   # engine/src を変えたら（Node 22.18 以上）
+.venv/bin/python -m unittest discover -s tests                             # ugokie/ を変えたら
+```
