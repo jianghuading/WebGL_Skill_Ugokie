@@ -1,0 +1,140 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="Ugokie" width="380">
+  </picture>
+</p>
+
+<p align="center">Un’illustrazione diventa un personaggio che si muove da solo.</p>
+
+<p align="center">
+  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
+  <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
+  <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
+  <a href="engine/src"><img alt="WebGL2, no dependencies" src="https://img.shields.io/badge/engine-WebGL2%2C_0_dependencies-4c9a2a"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> |
+  <a href="README.zh-CN.md">简体中文</a> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.ko.md">한국어</a> |
+  <a href="README.de.md">Deutsch</a><br>
+  <a href="README.fr.md">Français</a> |
+  <a href="README.es.md">Español</a> |
+  <b>Italiano</b> |
+  <a href="README.nl.md">Nederlands</a> |
+  <a href="README.pt.md">Português</a> |
+  <a href="README.ru.md">Русский</a>
+</p>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Un’immagine diventa 44 livelli e poi un personaggio che saluta e si inchina da solo"></p>
+
+Ugokie (動き絵, «immagine in movimento») trasforma una sola illustrazione in un personaggio in **stile Live2D** per siti web e giochi. Un modello di immagini divide il disegno in livelli trasparenti, Python li ripara e crea il rig, e un piccolo motore WebGL2 li anima. Si usa come skill di [Claude Code](https://claude.com/claude-code) o da solo.
+
+## Caratteristiche
+
+- **Si muove da solo**: respiro, battito delle palpebre, capelli e stoffe che ondeggiano e una nuova azione ogni pochi secondi.
+- **Modello dei livelli a scelta**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize o un PSD di See-through.
+- **Espressioni disegnate**: occhi chiusi, occhi sorridenti e bocca aperta possono essere disegnati nello stile originale.
+- **Pronto per i giochi**: dal vivo in PixiJS, Phaser e Three.js; sprite sheet trasparenti per Godot e Unity.
+- **Rispettoso**: riposa fuori dallo schermo e resta fermo per chi preferisce meno movimento.
+
+## Provalo
+
+Non serve una chiave API, solo Python 3.9 o successivo.
+
+```bash
+git clone https://github.com/jianghuading/ugokie.git
+cd ugokie
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m ugokie serve
+```
+
+Poi apri <http://127.0.0.1:8765/studio/>
+
+## Installare come skill di Claude Code
+
+```bash
+git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+```
+
+Crea `.venv` in quella cartella come sopra, poi chiedi a Claude Code:
+
+> Usa /ugokie per dare vita a questo personaggio sul mio sito.
+
+## Usare i propri disegni
+
+```bash
+export ATLASCLOUD_API_KEY=...
+.venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
+.venv/bin/python -m ugokie export out/hero/rig.json -o out/web
+```
+
+Sono chiamate a pagamento a servizi di terzi e l’immagine viene caricata su quello scelto. Le chiamate completate restano in cache.
+
+Hai già i livelli? Allora non serve alcun modello:
+
+```bash
+.venv/bin/python -m ugokie import-folder my-layers -o out/character
+.venv/bin/python -m ugokie import-psd character.psd -o out/character
+```
+
+## Inserirlo in una pagina
+
+```html
+<script type="module" src="ugokie.js"></script>
+<ugokie-character src="rig.json" label="Character name" style="height:80vh"></ugokie-character>
+```
+
+```js
+document.querySelector('ugokie-character').puppet.play('wave');
+```
+
+Servi la cartella via HTTP. Un’esportazione con `--single` si apre con un doppio clic.
+
+## Documentazione
+
+In inglese, con note in giapponese.
+
+| | |
+|---|---|
+| [SKILL.md](SKILL.md) | L’intero processo |
+| [docs/formats.md](docs/formats.md) | Formati di esportazione, tutte le chiamate e il codice per ogni motore di gioco |
+| [docs/providers.md](docs/providers.md) | Modelli, chiavi e prezzi |
+| [docs/poses.md](docs/poses.md) | Prompt per le pose delle braccia |
+| [docs/fixing.md](docs/fixing.md) | Cosa fare quando qualcosa non va |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Sviluppo e pull request |
+
+## Insieme a EnjakuAi
+
+[**EnjakuAi**](https://www.enjakuai.com) è uno studio IA dell’autore di Ugokie: chat, immagini, video e giochi di ruolo con un solo account e una sola chiave. Enjaku-chan, il personaggio qui sopra, è la sua mascotte.
+
+- **Scontorno**: quando Ugokie deve rimuovere uno sfondo, se ne occupa EnjakuAi.
+- **Disegno del personaggio**: genera l’illustrazione con l’Agent dell’app EnjakuAi, o da Claude Code con il suo server MCP, poi animala con Ugokie.
+
+Aggiungere il server MCP a Claude Code:
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+La divisione in livelli e le espressioni disegnate usano i servizi elencati in [docs/providers.md](docs/providers.md).
+
+## Limiti
+
+- Una sola vista frontale: la testa ruota al massimo di circa 30 gradi.
+- Sperimentali: i modelli dei livelli diversi da `atlas-nb3` e `grsai-isolate` e gli sprite sheet in Godot e Unity.
+
+## Licenza
+
+- **Open source: gratis.** [AGPL-3.0](LICENSE): se distribuisci la tua opera o la offri a utenti tramite una rete, pubblicane il codice sorgente completo con la stessa licenza.
+- **Codice chiuso: a pagamento.** Prodotti, giochi, app e siti che tengono privato il codice hanno bisogno di una [licenza commerciale](COMMERCIAL.md).
+- **I disegni non sono inclusi.** Enjaku-chan, il personaggio mostrato qui, non può essere riutilizzato: vedi [l’avviso](examples/enjaku-chan/LICENSE.md). Ciò che crei dai tuoi disegni è tuo.
+
+<p align="center">Creato da <b>Suzatei</b> e <b>Claude</b>. Ispirato a Live2D.</p>
+
+<p align="center"><sub>Progetto indipendente, non affiliato a Live2D Inc. né approvato da essa. «Live2D» è un suo marchio. Ugokie usa un proprio formato e non legge né scrive file Cubism <code>.moc3</code>.</sub></p>
