@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="Eén afbeelding wordt 44 lagen en daarna een personage dat vanzelf zwaait en buigt"></p>
 
-Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie een personage in **Live2D-stijl** voor websites en games. Een beeldmodel splitst de tekening in transparante lagen, Python herstelt en rigt ze, en een kleine WebGL2-engine brengt ze tot leven. Te gebruiken als skill voor [Claude Code](https://claude.com/claude-code) of los.
+Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie een personage in **Live2D-stijl** voor websites en games. Een beeldmodel splitst de tekening in transparante lagen, Python herstelt en rigt ze, en een kleine WebGL2-engine brengt ze tot leven. Te gebruiken als skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code en andere AI-agents, of los.
 
 ## Functies
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Open daarna <http://127.0.0.1:8765/studio/>
 
-## Installeren als Claude Code-skill
+## Installeren als agent-skill
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-Maak in die map `.venv` aan zoals hierboven en vraag Claude Code:
+Maak in die map `.venv` aan zoals hierboven en vraag je agent:
 
-> Gebruik /ugokie om dit personage op mijn website tot leven te brengen.
+> Gebruik de ugokie-skill om dit personage op mijn website tot leven te brengen.
+
+DeepSeek en andere modellen werken ook: kies ze als model in een van deze tools.
 
 ## Je eigen tekening gebruiken
 
@@ -126,15 +132,25 @@ In het Engels, met Japanse notities.
 [**EnjakuAi**](https://www.enjakuai.com) is een AI-studio van de maker van Ugokie: chat, beelden, video en rollenspel met één account en één sleutel. Enjaku-chan, het personage hierboven, is de mascotte.
 
 - **Vrijstaand maken**: als Ugokie een achtergrond moet verwijderen, doet EnjakuAi dat.
-- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit Claude Code via de MCP-server, en breng haar tot leven met Ugokie.
+- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit je AI-agent via de MCP-server, en breng haar tot leven met Ugokie.
 
 Het splitsen in lagen en de getekende uitdrukkingen gebruiken de diensten in [docs/providers.md](docs/providers.md).
 
 <details>
-<summary>De MCP-server aan Claude Code toevoegen</summary>
+<summary>De MCP-server aan je AI-agent toevoegen</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
