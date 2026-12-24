@@ -34,6 +34,27 @@
 
 Ugokie（動き絵，意思是“会动的画”）把一张角色立绘变成 **Live2D 风格**的角色，用在网站和游戏里。图像模型把画拆成透明图层，Python 负责修补和绑定，再由一个小巧的 WebGL2 引擎让角色动起来。可以当作 [Claude Code](https://claude.com/claude-code) 的 skill 使用，也可以单独使用。
 
+## 搭配 EnjakuAi 使用
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者开发的 AI 创作平台：对话、生图、视频、角色扮演，一个账号、一个密钥就能全部使用。上面的焰雀酱就是它的形象角色。
+
+- **抠图**：Ugokie 需要去掉背景时，用的都是 EnjakuAi。
+- **生成立绘**：可以用 EnjakuAi App 里的 Agent，或在 Claude Code 里通过它的 MCP 生成角色图，再交给 Ugokie 动起来。
+
+拆图层和绘制表情使用 [docs/providers.md](docs/providers.md) 里列出的服务。
+
+<details>
+<summary>把 MCP 添加到 Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## 特点
 
 - **自己会动**：呼吸、眨眼、头发和衣摆飘动，每隔几秒换一个动作。
@@ -107,22 +128,6 @@ document.querySelector('ugokie-character').puppet.play('wave');
 | [docs/poses.md](docs/poses.md) | 手臂姿势的提示词 |
 | [docs/fixing.md](docs/fixing.md) | 画面不对时怎么修 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 参与开发和提交 PR |
-
-## 搭配 EnjakuAi 使用
-
-[**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者开发的 AI 创作平台：对话、生图、视频、角色扮演，一个账号、一个密钥就能全部使用。上面的焰雀酱就是它的形象角色。
-
-- **抠图**：Ugokie 需要去掉背景时，用的都是 EnjakuAi。
-- **生成立绘**：可以用 EnjakuAi App 里的 Agent，或在 Claude Code 里通过它的 MCP 生成角色图，再交给 Ugokie 动起来。
-
-把 MCP 添加到 Claude Code：
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-拆图层和绘制表情使用 [docs/providers.md](docs/providers.md) 里列出的服务。
 
 ## 限制
 
