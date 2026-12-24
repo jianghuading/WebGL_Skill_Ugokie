@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="그림 한 장이 44개의 레이어로 나뉘고, 스스로 손을 흔들고 인사하는 캐릭터가 됩니다"></p>
 
-Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장을 웹사이트와 게임에서 쓰는 **Live2D 스타일** 캐릭터로 바꿉니다. 이미지 모델이 그림을 투명 레이어로 나누고, Python이 보정과 리깅을 하며, 작은 WebGL2 엔진이 움직임을 만듭니다. [Claude Code](https://claude.com/claude-code) 스킬로도, 단독으로도 쓸 수 있습니다.
+Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장을 웹사이트와 게임에서 쓰는 **Live2D 스타일** 캐릭터로 바꿉니다. 이미지 모델이 그림을 투명 레이어로 나누고, Python이 보정과 리깅을 하며, 작은 WebGL2 엔진이 움직임을 만듭니다. Codex, Gemini CLI, Antigravity, OpenCode, Claude Code 같은 AI 에이전트의 스킬로도, 단독으로도 쓸 수 있습니다.
 
 ## 특징
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 다음 주소를 엽니다: <http://127.0.0.1:8765/studio/>
 
-## Claude Code 스킬로 설치
+## AI 에이전트 스킬로 설치
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-그 폴더에서 위와 같이 `.venv`를 만든 다음 Claude Code에 요청하세요.
+그 폴더에서 위와 같이 `.venv`를 만든 다음 사용하는 에이전트에 요청하세요.
 
-> /ugokie로 이 캐릭터를 내 웹사이트에서 움직이게 해 줘.
+> ugokie 스킬로 이 캐릭터를 내 웹사이트에서 움직이게 해 줘.
+
+DeepSeek 같은 다른 모델도 위 도구 중 하나에서 모델로 선택하면 쓸 수 있습니다.
 
 ## 내 그림 사용하기
 
@@ -126,15 +132,25 @@ document.querySelector('ugokie-character').puppet.play('wave');
 [**EnjakuAi**](https://www.enjakuai.com)는 Ugokie 제작자가 만든 AI 창작 플랫폼입니다. 채팅, 이미지, 동영상, 롤플레이를 계정 하나와 키 하나로 사용할 수 있습니다. 위의 Enjaku-chan이 마스코트입니다.
 
 - **배경 제거**: Ugokie가 배경을 지울 때는 항상 EnjakuAi를 사용합니다.
-- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 Claude Code의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
+- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 사용 중인 AI 에이전트의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
 
 레이어 분리와 표정 그리기에는 [docs/providers.md](docs/providers.md)에 있는 서비스를 사용합니다.
 
 <details>
-<summary>Claude Code에 MCP 서버 추가</summary>
+<summary>AI 에이전트에 MCP 서버 추가</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
