@@ -8,7 +8,7 @@
 <p align="center">一張立繪，變成自己會動的角色。</p>
 
 <p align="center">
-  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
   <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
   <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
@@ -47,8 +47,8 @@ Ugokie（動き絵，意思是「會動的畫」）把一張角色立繪變成 *
 不需要 API Key，只要 Python 3.9 或更新版本。
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git
-cd ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git
+cd WebGL_Skill_Ugokie
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
@@ -58,7 +58,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## 安裝為 Claude Code skill
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
 在那個資料夾裡依上面的方法建立 `.venv`，然後對 Claude Code 說：
