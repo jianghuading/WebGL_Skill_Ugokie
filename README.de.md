@@ -74,7 +74,7 @@ DeepSeek und andere Modelle funktionieren auch: Wähle sie in einem dieser Werkz
 ## Eigene Bilder verwenden
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ Auf Englisch mit japanischen Anmerkungen.
 ## Grenzen
 
 - Nur eine Vorderansicht: Der Kopf dreht sich höchstens um etwa 30 Grad.
-- Experimentell: andere Ebenenmodelle als `atlas-nb3` und `grsai-isolate` sowie Sprite-Sheets in Godot und Unity.
+- Experimentell: andere Ebenenmodelle als `atlas-nb3`, `grsai-nb3` und `grsai-isolate` sowie Sprite-Sheets in Godot und Unity.
 
 ## Lizenz
 
