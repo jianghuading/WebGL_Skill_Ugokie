@@ -8,7 +8,7 @@
 <p align="center">일러스트 한 장이 스스로 움직이는 캐릭터가 됩니다.</p>
 
 <p align="center">
-  <a href="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/ugokie/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-e5383b"></a>
   <a href="COMMERCIAL.md"><img alt="Commercial license" src="https://img.shields.io/badge/closed_source-paid_license-f6b94d"></a>
   <a href="requirements.txt"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab"></a>
@@ -47,8 +47,8 @@ Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장�
 API 키는 필요 없습니다. Python 3.9 이상만 있으면 됩니다.
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git
-cd ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git
+cd WebGL_Skill_Ugokie
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
@@ -58,7 +58,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ## Claude Code 스킬로 설치
 
 ```bash
-git clone https://github.com/jianghuading/ugokie.git ~/.claude/skills/ugokie
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
 그 폴더에서 위와 같이 `.venv`를 만든 다음 Claude Code에 요청하세요.
