@@ -34,6 +34,27 @@
 
 Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장을 웹사이트와 게임에서 쓰는 **Live2D 스타일** 캐릭터로 바꿉니다. 이미지 모델이 그림을 투명 레이어로 나누고, Python이 보정과 리깅을 하며, 작은 WebGL2 엔진이 움직임을 만듭니다. [Claude Code](https://claude.com/claude-code) 스킬로도, 단독으로도 쓸 수 있습니다.
 
+## EnjakuAi와 함께 사용하기
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com)는 Ugokie 제작자가 만든 AI 창작 플랫폼입니다. 채팅, 이미지, 동영상, 롤플레이를 계정 하나와 키 하나로 사용할 수 있습니다. 위의 Enjaku-chan이 마스코트입니다.
+
+- **배경 제거**: Ugokie가 배경을 지울 때는 항상 EnjakuAi를 사용합니다.
+- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 Claude Code의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
+
+레이어 분리와 표정 그리기에는 [docs/providers.md](docs/providers.md)에 있는 서비스를 사용합니다.
+
+<details>
+<summary>Claude Code에 MCP 서버 추가</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
+
 ## 특징
 
 - **스스로 움직임**: 숨쉬기, 눈 깜빡임, 머리카락과 옷자락의 흔들림, 그리고 몇 초마다 새로운 동작.
@@ -107,22 +128,6 @@ document.querySelector('ugokie-character').puppet.play('wave');
 | [docs/poses.md](docs/poses.md) | 팔 포즈용 프롬프트 |
 | [docs/fixing.md](docs/fixing.md) | 이상하게 보일 때 고치는 방법 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 개발과 풀 리퀘스트 |
-
-## EnjakuAi와 함께 사용하기
-
-[**EnjakuAi**](https://www.enjakuai.com)는 Ugokie 제작자가 만든 AI 창작 플랫폼입니다. 채팅, 이미지, 동영상, 롤플레이를 계정 하나와 키 하나로 사용할 수 있습니다. 위의 Enjaku-chan이 마스코트입니다.
-
-- **배경 제거**: Ugokie가 배경을 지울 때는 항상 EnjakuAi를 사용합니다.
-- **캐릭터 그림 생성**: EnjakuAi 앱의 Agent나 Claude Code의 MCP 서버로 그림을 만든 뒤 Ugokie로 움직이게 할 수 있습니다.
-
-Claude Code에 MCP 서버 추가:
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-레이어 분리와 표정 그리기에는 [docs/providers.md](docs/providers.md)에 있는 서비스를 사용합니다.
 
 ## 한계
 
