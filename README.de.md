@@ -32,7 +32,7 @@
 
 <p align="center"><img src="docs/hero.webp" width="900" alt="Aus einem Bild werden 44 Ebenen und dann eine Figur, die von selbst winkt und sich verbeugt"></p>
 
-Ugokie (動き絵, „bewegtes Bild“) macht aus einer einzigen Charakterillustration eine Figur im **Live2D-Stil** für Websites und Spiele. Ein Bildmodell zerlegt das Bild in transparente Ebenen, Python bessert sie aus und riggt sie, und eine kleine WebGL2-Engine erweckt sie zum Leben. Nutzbar als Skill für [Claude Code](https://claude.com/claude-code) oder eigenständig.
+Ugokie (動き絵, „bewegtes Bild“) macht aus einer einzigen Charakterillustration eine Figur im **Live2D-Stil** für Websites und Spiele. Ein Bildmodell zerlegt das Bild in transparente Ebenen, Python bessert sie aus und riggt sie, und eine kleine WebGL2-Engine erweckt sie zum Leben. Nutzbar als Skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code und anderen KI-Agenten oder eigenständig.
 
 ## Funktionen
 
@@ -55,15 +55,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 Danach öffnen: <http://127.0.0.1:8765/studio/>
 
-## Als Claude-Code-Skill installieren
+## Als Agent-Skill installieren
 
 ```bash
+# Codex, Gemini CLI, Antigravity, OpenCode
+git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.agents/skills/ugokie
+
+# Claude Code
 git clone https://github.com/jianghuading/WebGL_Skill_Ugokie.git ~/.claude/skills/ugokie
 ```
 
-Lege in diesem Ordner wie oben `.venv` an und bitte dann Claude Code:
+Lege in diesem Ordner wie oben `.venv` an und bitte dann deinen Agenten:
 
-> Erwecke diese Figur mit /ugokie für meine Website zum Leben.
+> Erwecke diese Figur mit dem ugokie-Skill für meine Website zum Leben.
+
+DeepSeek und andere Modelle funktionieren auch: Wähle sie in einem dieser Werkzeuge als Modell aus.
 
 ## Eigene Bilder verwenden
 
@@ -126,15 +132,25 @@ Auf Englisch mit japanischen Anmerkungen.
 [**EnjakuAi**](https://www.enjakuai.com) ist ein KI-Studio vom Entwickler von Ugokie: Chat, Bilder, Videos und Rollenspiel mit einem Konto und einem Schlüssel. Enjaku-chan, die Figur oben, ist das Maskottchen.
 
 - **Freistellen**: Wenn Ugokie einen Hintergrund entfernen muss, übernimmt das EnjakuAi.
-- **Figuren zeichnen**: Erzeuge die Illustration mit dem Agent in der EnjakuAi-App oder in Claude Code über den MCP-Server und erwecke sie dann mit Ugokie zum Leben.
+- **Figuren zeichnen**: Erzeuge die Illustration mit dem Agent in der EnjakuAi-App oder in deinem KI-Agenten über den MCP-Server und erwecke sie dann mit Ugokie zum Leben.
 
 Für die Ebenentrennung und die gezeichnete Mimik werden die Dienste in [docs/providers.md](docs/providers.md) genutzt.
 
 <details>
-<summary>Den MCP-Server zu Claude Code hinzufügen</summary>
+<summary>Den MCP-Server zu deinem KI-Agenten hinzufügen</summary>
 
 ```bash
 curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+
+# Codex
+codex mcp add enjakuai --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Gemini CLI
+gemini mcp add -s user -e ENJAKUAI_MODEL_KEY=sk-... enjakuai enjakuai-mcp
+# Antigravity
+agy mcp add -e ENJAKUAI_MODEL_KEY=sk-... enjakuai -- enjakuai-mcp
+# OpenCode
+opencode mcp add enjakuai --global --env ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+# Claude Code
 claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
 ```
 
