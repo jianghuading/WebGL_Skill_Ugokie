@@ -34,27 +34,6 @@
 
 Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie een personage in **Live2D-stijl** voor websites en games. Een beeldmodel splitst de tekening in transparante lagen, Python herstelt en rigt ze, en een kleine WebGL2-engine brengt ze tot leven. Te gebruiken als skill voor [Claude Code](https://claude.com/claude-code) of los.
 
-## Samen met EnjakuAi
-
-<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
-
-[**EnjakuAi**](https://www.enjakuai.com) is een AI-studio van de maker van Ugokie: chat, beelden, video en rollenspel met één account en één sleutel. Enjaku-chan, het personage hierboven, is de mascotte.
-
-- **Vrijstaand maken**: als Ugokie een achtergrond moet verwijderen, doet EnjakuAi dat.
-- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit Claude Code via de MCP-server, en breng haar tot leven met Ugokie.
-
-Het splitsen in lagen en de getekende uitdrukkingen gebruiken de diensten in [docs/providers.md](docs/providers.md).
-
-<details>
-<summary>De MCP-server aan Claude Code toevoegen</summary>
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-</details>
-
 ## Functies
 
 - **Beweegt vanzelf**: ademen, knipperen, zwierend haar en stof, en om de paar seconden een nieuwe actie.
@@ -139,6 +118,27 @@ In het Engels, met Japanse notities.
 - **Open source: gratis.** [AGPL-3.0](LICENSE): als je je werk verspreidt of via een netwerk aan gebruikers aanbiedt, publiceer dan de volledige broncode onder dezelfde licentie.
 - **Gesloten broncode: betaald.** Producten, games, apps en websites die hun broncode privé houden, hebben een [commerciële licentie](COMMERCIAL.md) nodig.
 - **De tekeningen horen er niet bij.** Enjaku-chan, het personage dat je hier ziet, mag niet worden hergebruikt: zie [de toelichting](examples/enjaku-chan/LICENSE.md). Wat je van je eigen tekeningen maakt, is van jou.
+
+## Samen met EnjakuAi
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) is een AI-studio van de maker van Ugokie: chat, beelden, video en rollenspel met één account en één sleutel. Enjaku-chan, het personage hierboven, is de mascotte.
+
+- **Vrijstaand maken**: als Ugokie een achtergrond moet verwijderen, doet EnjakuAi dat.
+- **Personage tekenen**: genereer de illustratie met de Agent in de EnjakuAi-app, of vanuit Claude Code via de MCP-server, en breng haar tot leven met Ugokie.
+
+Het splitsen in lagen en de getekende uitdrukkingen gebruiken de diensten in [docs/providers.md](docs/providers.md).
+
+<details>
+<summary>De MCP-server aan Claude Code toevoegen</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
 
 <p align="center">Gemaakt door <b>Suzatei</b> en <b>Claude</b>. Geïnspireerd door Live2D.</p>
 
