@@ -35,11 +35,11 @@ def pairs(items, flag: str) -> dict:
     return out
 
 
-def finish(raw, size, out: Path, name: str, source=None, editor=None) -> None:
+def finish(raw, size, out: Path, name: str, source=None, editor=None, stiff_arms=False) -> None:
     drawings = {}
     if isinstance(source, dict):
         drawings = {pose: flatten(path).resize(tuple(size), Image.Resampling.LANCZOS) for pose, path in source.items()}
-    parts = to_parts(raw, size, drawings=drawings)
+    parts = to_parts(raw, size, drawings=drawings, stiff_arms=stiff_arms)
     expressions.add(parts, out / "raw" / "expressions", editor)
     rig = write_rig(parts, size, out, name)
     contact_sheet([(k, v.image) for k, v in parts.items()], out / "contact.jpg")
@@ -94,7 +94,7 @@ def cmd_split(a) -> None:
     raw = splitter.run(cloth=a.cloth, poses=poses)
     out.mkdir(parents=True, exist_ok=True)
     (out / "split.json").write_text(json.dumps(splitter.report, ensure_ascii=False, indent=1), encoding="utf-8")
-    finish(raw, splitter.source.size, out, a.name or Path(a.image).stem, pictures or a.image, editor)
+    finish(raw, splitter.source.size, out, a.name or Path(a.image).stem, pictures or a.image, editor, a.stiff_arms)
 
 
 def cmd_folder(a) -> None:
@@ -112,12 +112,12 @@ def cmd_folder(a) -> None:
         raw[name] = Layer(image, (0, 0, *size))
     if not raw:
         raise SystemExit("No part PNGs found. Names: " + ", ".join(sorted(set(ROLES) | set(PAIRS))))
-    finish(raw, size, Path(a.out), a.name or Path(a.folder).name, a.source, art_editor(a))
+    finish(raw, size, Path(a.out), a.name or Path(a.folder).name, a.source, art_editor(a), a.stiff_arms)
 
 
 def cmd_psd(a) -> None:
     raw, size = read_psd(a.psd)
-    finish(raw, size, Path(a.out), a.name or Path(a.psd).stem, a.source, art_editor(a))
+    finish(raw, size, Path(a.out), a.name or Path(a.psd).stem, a.source, art_editor(a), a.stiff_arms)
 
 
 def cmd_providers(_) -> None:
@@ -210,6 +210,8 @@ def main(argv=None) -> int:
     for p in (sub.choices[n] for n in ("split", "import-folder", "import-psd")):
         p.add_argument("--expressions", action="store_true", help="have closed eyes, smiling eyes and an open mouth drawn in "
                        "the art's own style (three Grsai calls, kept for later runs); simple shapes are painted otherwise")
+        p.add_argument("--stiff-arms", action="store_true", help="keep everything on the arms still; for a wide prop that "
+                       "would otherwise sway like a sleeve")
     p = sub.add_parser("providers", help="list the layer models and whether their key is set")
     p.set_defaults(run=cmd_providers)
     p = sub.add_parser("export", help="files for a website: a folder, or one HTML file with --single")

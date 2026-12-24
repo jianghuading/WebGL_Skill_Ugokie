@@ -7,7 +7,9 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from .layers import Layer, merge, split_rows, split_sides
+from . import cloth
+from .cloth import without
+from .layers import Layer, merge, scaled_alpha, split_rows, split_sides
 
 #: 描画順（奥から手前へ）：(パーツ id, role, side)
 ORDER: List[Tuple[str, str, Optional[str]]] = [
@@ -16,6 +18,7 @@ ORDER: List[Tuple[str, str, Optional[str]]] = [
     ("arm_R", "arm", "R"), ("arm_L", "arm", "L"),
     ("skirt_back", "cloth", None),
     ("neck", "body", None), ("legs", "body", None), ("body", "body", None),
+    ("skirt_front", "cloth", None),
     ("ribbon_R", "cloth", "R"), ("ribbon_L", "cloth", "L"),
     ("skirt", "skirt", None), ("top", "body", None), ("collar", "body_accessory", None),
     ("arms_front", "body", None),
@@ -205,42 +208,6 @@ def drop_skin(layer: Layer, face: Layer, size) -> Layer:
     return Layer(Image.fromarray(a.round().astype(np.uint8)), layer.box)
 
 
-def without(layer: Layer, others: List[Layer], size) -> Layer:
-    """`others` がすでに示している部分を `layer` から除き、上端につながらない残りかすも消す。
-
-    モデルは、袖に触れているリボンや裾まで一緒に返すことが多い。"""
-    mine = np.asarray(layer.on_canvas(size)).astype(np.float32)
-    same = np.zeros(mine.shape[:2], np.uint8)
-    for other in others:
-        theirs = np.asarray(other.on_canvas(size)).astype(np.float32)
-        both = (mine[..., 3] > 100) & (theirs[..., 3] > 100)
-        gap = np.where(both, np.abs(mine[..., :3] - theirs[..., :3]).max(axis=2), 255).astype(np.float32)
-        near = ((cv2.blur(np.minimum(gap, 120), (5, 5)) < 34) & both).astype(np.uint8)
-        near = cv2.morphologyEx(near, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-        near = cv2.morphologyEx(near, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
-        # 白地に白は証拠にならない。重複した部分なら、線や縁取りも同じはず。
-        light = cv2.cvtColor(theirs[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
-        lines = (cv2.morphologyEx(light, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 40) & (near > 0)
-        count, zone, stats, _ = cv2.connectedComponentsWithStats(near)
-        drawn = np.bincount(zone[lines], minlength=count)
-        good = (stats[:, cv2.CC_STAT_AREA] > 300) & (drawn > 0.12 * stats[:, cv2.CC_STAT_AREA])
-        good[0] = False
-        same |= good[zone].astype(np.uint8)
-    if same.sum() < 200:
-        return layer
-    kept = ((mine[..., 3] > 100) & (same == 0)).astype(np.uint8)
-    kept = cv2.morphologyEx(kept, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    count, zone, stats, _ = cv2.connectedComponentsWithStats(kept)
-    if count < 2:
-        return layer
-    big = [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] > 0.04 * kept.sum()]
-    top = min(big, key=lambda i: stats[i, cv2.CC_STAT_TOP])
-    # オープニングで欠けた所を戻すとき、除いた部分まで戻さない。
-    mask = cv2.dilate((zone == top).astype(np.uint8), np.ones((5, 5), np.uint8)) & (1 - cv2.erode(same, np.ones((3, 3), np.uint8)))
-    mask = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 0.8)
-    return _scaled_alpha(layer, mask)
-
-
 def as_drawn(layer: Layer, drawing: Image.Image, size, over: Optional[Layer] = None) -> Layer:
     """手前のレイヤーのうち、絵に実際に見えているピクセルだけを残し、隠れた延長部分を落とす。
 
@@ -260,23 +227,15 @@ def as_drawn(layer: Layer, drawing: Image.Image, size, over: Optional[Layer] = N
     if shown.sum() < 0.3 * solid.sum():
         return layer  # まったく一致しない場合：切れ端になるより、手を丸ごと残す
     mask = cv2.GaussianBlur(cv2.dilate(shown, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 0.8)
-    return _scaled_alpha(layer, mask)
+    return scaled_alpha(layer, mask)
 
 
-def _scaled_alpha(layer: Layer, mask: np.ndarray) -> Layer:
-    """全キャンバスサイズのマスクをアルファに掛ける。"""
-    x, y, w, h = layer.box
-    a = np.asarray(layer.image).astype(np.float32)
-    gx = (np.arange(a.shape[1]) + 0.5) * w / a.shape[1] + x - 0.5
-    gy = (np.arange(a.shape[0]) + 0.5) * h / a.shape[0] + y - 0.5
-    a[..., 3] *= np.clip(cv2.remap(mask, *[v.astype(np.float32) for v in np.meshgrid(gx, gy)], cv2.INTER_LINEAR), 0, 1)
-    return Layer(Image.fromarray(a.round().astype(np.uint8)), layer.box)
-
-
-def to_parts(raw: Dict[str, Layer], size, log=print, drawings: Optional[Dict[str, Image.Image]] = None) -> Dict[str, Layer]:
+def to_parts(raw: Dict[str, Layer], size, log=print, drawings: Optional[Dict[str, Image.Image]] = None,
+             stiff_arms: bool = False) -> Dict[str, Layer]:
     """左右対を分け、鼻と口を分け、後ろ髪を補修し、口の中を加える。
 
-    `drawings`：腕のポーズごとの元絵。見えている範囲に手を切り詰めるのに使う。"""
+    `drawings`：腕のポーズごとの元絵。見えている範囲に手を切り詰めるのに使う。
+    `stiff_arms`：袖のように見える持ち物があるとき、腕の層を揺らさない。"""
     raw = {k: v for k, v in raw.items() if not v.is_empty()}
     unknown = {base_name(k) for k in raw} - set(ROLES) - set(PAIRS) - {"nose_mouth"}
     if unknown:
@@ -324,6 +283,7 @@ def to_parts(raw: Dict[str, Layer], size, log=print, drawings: Optional[Dict[str
     if "mouth_line" in parts and "mouth_inside" not in parts:
         parts["mouth_inside"] = paint_mouth(parts["mouth_line"])
         log("[repair] painted a mouth interior (none was supplied)")
+    cloth.free(parts, size, middle, stiff_arms, log)
     poses = poses_of(parts)
     ready = {pid: parts[pid].cropped() for pid in in_order(parts)}
     # 描画順にかかわらず、待機ポーズを先頭に保つ。

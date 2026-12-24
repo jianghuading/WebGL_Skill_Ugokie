@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -16,6 +18,8 @@ class Layer:
 
     image: Image.Image
     box: Box
+    #: 布が揺れ始める高さ（キャンバスの y）。なければパーツの上端。
+    hang: Optional[float] = None
 
     def alpha(self) -> np.ndarray:
         return np.asarray(self.image)[..., 3]
@@ -33,7 +37,7 @@ class Layer:
         sx, sy = w / self.image.width, h / self.image.height
         tile = Image.new("RGBA", (int(x1 - x0), int(y1 - y0)), (0, 0, 0, 0))
         tile.paste(self.image, (-int(x0), -int(y0)))
-        return Layer(tile, (x + x0 * sx, y + y0 * sy, (x1 - x0) * sx, (y1 - y0) * sy))
+        return Layer(tile, (x + x0 * sx, y + y0 * sy, (x1 - x0) * sx, (y1 - y0) * sy), self.hang)
 
     def on_canvas(self, size) -> Image.Image:
         """キャンバス全体の画像にする。確認と合成に使う。"""
@@ -95,6 +99,16 @@ def merge(layers) -> Layer:
         x, y, w, h = l.box
         out.alpha_composite(Layer(l.image, ((x - x0) * k, (y - y0) * k, w * k, h * k)).on_canvas(size))
     return Layer(out, (x0, y0, x1 - x0, y1 - y0))
+
+
+def scaled_alpha(layer: Layer, mask: np.ndarray) -> Layer:
+    """全キャンバスサイズのマスクをアルファに掛ける。"""
+    x, y, w, h = layer.box
+    a = np.asarray(layer.image).astype(np.float32)
+    gx = (np.arange(a.shape[1]) + 0.5) * w / a.shape[1] + x - 0.5
+    gy = (np.arange(a.shape[0]) + 0.5) * h / a.shape[0] + y - 0.5
+    a[..., 3] *= np.clip(cv2.remap(mask, *[v.astype(np.float32) for v in np.meshgrid(gx, gy)], cv2.INTER_LINEAR), 0, 1)
+    return Layer(Image.fromarray(a.round().astype(np.uint8)), layer.box)
 
 
 def split_sides(layer: Layer, centre: float):

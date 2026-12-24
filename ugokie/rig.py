@@ -27,13 +27,19 @@ CHAINS = {
     "drape": {"segments": [{"hz": 0.95, "damping": 0.42}, {"hz": 0.85, "damping": 0.36}], "inertia": 0.12,
                "gravity": 0.4, "breeze": 0.028, "ripple": {"size": 0.13, "waves": 1.0, "speed": 3}},
     "skirt_back": {"segments": [{"hz": 0.85, "damping": 0.45}, {"hz": 0.75, "damping": 0.4}], "inertia": 0.1,
-                   "gravity": 0.1, "breeze": 0.016, "ripple": {"size": 0.075, "waves": 0.9, "speed": 3}},
+                   "gravity": 0.1, "breeze": 0.022, "ripple": {"size": 0.2, "waves": 0.9, "speed": 3}},
+    "skirt_front": {"segments": [{"hz": 0.85, "damping": 0.45}, {"hz": 0.75, "damping": 0.4}], "inertia": 0.1,
+                    "gravity": 0.1, "breeze": 0.018, "ripple": {"size": 0.09, "waves": 0.6, "speed": 3}},
     "tail": {"segments": [{"hz": 0.9, "damping": 0.35}, {"hz": 0.8, "damping": 0.3}, {"hz": 0.75, "damping": 0.26}],
              "inertia": 0.3, "gravity": 0.3, "breeze": 0.05},
 }
+#: 長い後ろ髪は、先のほうがゆるく波打つ。
+LONG_HAIR = {"breeze": 0.018, "ripple": {"size": 0.07, "waves": 0.9, "speed": 3}}
+#: 手に触れない袖とリボン。腕のポーズの袖は袖口が手首に沿うので、"drape" のまま小さく揺らす。
+FREE_CLOTH = {"breeze": 0.03, "ripple": {"size": 0.24, "waves": 1.0, "speed": 3}}
 #: 隣り合うパーツは、そよ風の違う時点から始める。
 PHASE = {"hair_side_R": 0.05, "hair_side_L": 0.12, "back_hair": 0.18, "drape_R": 0.1, "drape_L": 0.4,
-         "skirt_back": 0.3}
+         "skirt_back": 0.3, "skirt_front": 0.34}
 
 
 def _r(values):
@@ -123,9 +129,10 @@ def write_rig(parts: Dict[str, Layer], size, out, name: str) -> dict:
     entries, chains = [], {}
     drapes = {}
     for side in "RL":
-        hung = [box_of(v) for k, v in parts.items() if base_name(k) in (f"sleeve_{side}", f"ribbon_{side}")]
+        hung = [v for k, v in parts.items() if base_name(k) in (f"sleeve_{side}", f"ribbon_{side}")]
         if hung:
-            drapes[side] = min(b[1] for b in hung), max(b[1] + b[3] for b in hung)
+            boxes, below = [box_of(v) for v in hung], [v.hang for v in hung if v.hang is not None]
+            drapes[side] = max(below) if below else min(b[1] for b in boxes), max(b[1] + b[3] for b in boxes)
     for pid in in_order(parts):
         layer, base = parts[pid], base_name(pid)
         role, side = ROLES[base]
@@ -155,6 +162,8 @@ def write_rig(parts: Dict[str, Layer], size, out, name: str) -> dict:
         if role == "arm":
             entry["pivot"] = shoulder(layer, side)
         kind = "drape" if base[:-2] in ("sleeve", "ribbon") else base
+        if role == "arm" and layer.hang is not None:
+            kind, entry["mesh"] = "drape", [24, 34]
         chain = next((c for c in (kind, base[:-2] if side else base, role) if c in CHAINS), None)
         if chain:
             x, y, w, h = layer.box
@@ -164,14 +173,22 @@ def write_rig(parts: Dict[str, Layer], size, out, name: str) -> dict:
                 entry["pivot"] = _r((x + w / 2, min(top, y + h * 0.6)))
             elif role == "ahoge":
                 entry["pivot"] = _r((x + w / 2, y + h))
+            elif role == "arm":
+                pass  # 肩から揺れる
             elif kind == "drape":
                 # 同じ側の袖とリボンは根元と長さを共有する。別々に揺れると隙間が開く。
                 top, bottom = drapes[side]
-                entry["pivot"], entry["reach"] = _r((x + w / 2, top)), round(bottom - top, 2)
+                entry["pivot"], entry["reach"] = _r((x + w / 2, top)), round(float(bottom - top), 2)
+            elif layer.hang is not None:
+                entry["pivot"] = _r((x + w / 2, layer.hang))
             elif role == "hair_front":
                 entry["pivot"] = _r((x + w / 2, y + h * 0.35))
             entry["chain"] = f"{chain}_{side}" if side else chain
             chains[entry["chain"]] = dict(CHAINS[chain])
+            if kind == "drape" and not any(k.startswith("sleeve_") and pose_of(k) for k in parts):
+                chains[entry["chain"]].update(FREE_CLOTH)
+            if role == "back_hair" and y + h - entry["pivot"][1] > 1.5 * box_of(parts["face"])[3]:
+                chains[entry["chain"]].update(LONG_HAIR)
             if entry["chain"] in PHASE:
                 chains[entry["chain"]]["phase"] = PHASE[entry["chain"]]
         entries.append(entry)
