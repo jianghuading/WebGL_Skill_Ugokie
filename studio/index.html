@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ugokie Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<main>
+  <canvas id="stage" tabindex="0" role="img" data-label="stage"></canvas>
+  <p id="message" role="status" data-say="loading"></p>
+  <div class="modes" id="actions" role="group" data-label="actions"></div>
+</main>
+<aside>
+  <section>
+    <h2 data-say="background"></h2>
+    <div id="backs" class="chips" role="group" data-label="background"></div>
+  </section>
+  <section>
+    <h2 data-say="expression"></h2>
+    <div id="expressions" class="chips" role="group" data-label="expression"></div>
+  </section>
+  <section>
+    <h2 data-say="options"></h2>
+    <label class="check"><input type="checkbox" id="physics" checked> <span data-say="physics"></span></label>
+    <label class="check"><input type="checkbox" id="blink" checked> <span data-say="blink"></span></label>
+    <label class="check"><input type="checkbox" id="mic"> <span data-say="mic"></span></label>
+    <label class="check"><input type="checkbox" id="wire"> <span data-say="wire"></span></label>
+    <div class="row"><button id="reset" data-say="reset"></button><button id="shot" data-say="shot"></button></div>
+  </section>
+  <section>
+    <h2 data-say="sheet"></h2>
+    <p class="hint" data-say="sheetHint"></p>
+    <div class="row">
+      <label><span data-say="clip"></span> <select id="clip"></select></label>
+      <label><span data-say="height"></span> <select id="size"><option>256</option><option selected>512</option><option>768</option></select></label>
+      <label><span data-say="fps"></span> <select id="fps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
+    </div>
+    <div class="row"><button id="export" data-say="export"></button></div>
+  </section>
+  <section>
+    <h2 data-say="check"></h2>
+    <label class="check"><input type="checkbox" id="manual"> <span data-say="manual"></span></label>
+    <label class="check" id="pose-row"><span data-say="pose"></span> <select id="pose"></select></label>
+    <div id="sliders"></div>
+  </section>
+  <section>
+    <h2 data-say="layers"></h2>
+    <div id="layers"></div>
+  </section>
+</aside>
+<script type="module" src="studio.js"></script>
+</body>
+</html>
