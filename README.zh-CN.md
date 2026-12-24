@@ -34,27 +34,6 @@
 
 Ugokie（動き絵，意思是“会动的画”）把一张角色立绘变成 **Live2D 风格**的角色，用在网站和游戏里。图像模型把画拆成透明图层，Python 负责修补和绑定，再由一个小巧的 WebGL2 引擎让角色动起来。可以当作 [Claude Code](https://claude.com/claude-code) 的 skill 使用，也可以单独使用。
 
-## 搭配 EnjakuAi 使用
-
-<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
-
-[**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者开发的 AI 创作平台：对话、生图、视频、角色扮演，一个账号、一个密钥就能全部使用。上面的焰雀酱就是它的形象角色。
-
-- **抠图**：Ugokie 需要去掉背景时，用的都是 EnjakuAi。
-- **生成立绘**：可以用 EnjakuAi App 里的 Agent，或在 Claude Code 里通过它的 MCP 生成角色图，再交给 Ugokie 动起来。
-
-拆图层和绘制表情使用 [docs/providers.md](docs/providers.md) 里列出的服务。
-
-<details>
-<summary>把 MCP 添加到 Claude Code</summary>
-
-```bash
-curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
-claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
-```
-
-</details>
-
 ## 特点
 
 - **自己会动**：呼吸、眨眼、头发和衣摆飘动，每隔几秒换一个动作。
@@ -139,6 +118,27 @@ document.querySelector('ugokie-character').puppet.play('wave');
 - **开源使用：免费。** [AGPL-3.0](LICENSE)：发布作品，或通过网络提供给用户使用时，必须用同样的许可证公开完整源代码。
 - **闭源使用：付费。** 不公开源代码的产品、游戏、App 和网站需要[商业授权](COMMERCIAL.md)。
 - **不包含角色图片。** 这里展示的角色“焰雀酱”不能拿去使用，见[图片说明](examples/enjaku-chan/LICENSE.md)。用你自己的画做出来的内容归你。
+
+## 搭配 EnjakuAi 使用
+
+<p align="center"><a href="https://www.enjakuai.com"><img src="docs/enjakuai.webp" width="900" alt="EnjakuAi: www.enjakuai.com"></a></p>
+
+[**EnjakuAi**](https://www.enjakuai.com) 是 Ugokie 作者开发的 AI 创作平台：对话、生图、视频、角色扮演，一个账号、一个密钥就能全部使用。上面的焰雀酱就是它的形象角色。
+
+- **抠图**：Ugokie 需要去掉背景时，用的都是 EnjakuAi。
+- **生成立绘**：可以用 EnjakuAi App 里的 Agent，或在 Claude Code 里通过它的 MCP 生成角色图，再交给 Ugokie 动起来。
+
+拆图层和绘制表情使用 [docs/providers.md](docs/providers.md) 里列出的服务。
+
+<details>
+<summary>把 MCP 添加到 Claude Code</summary>
+
+```bash
+curl -fsSL https://www.enjakuai.com/dl/install.sh | bash -s -- --mcp
+claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mcp
+```
+
+</details>
 
 <p align="center">作者：<b>Suzatei</b> 和 <b>Claude</b>。灵感来自 Live2D。</p>
 
