@@ -1,0 +1,5 @@
+numpy>=1.24
+Pillow>=10
+opencv-python-headless>=4.9
+# Only needed for `import-psd`
+psd-tools>=1.9
