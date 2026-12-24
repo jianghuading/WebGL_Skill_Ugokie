@@ -74,7 +74,7 @@ DeepSeek и другие модели тоже подходят: выберит�
 ## Использовать свой рисунок
 
 ```bash
-export ATLASCLOUD_API_KEY=...
+export ATLASCLOUD_API_KEY=...   # -p grsai-nb3: GRSAI_API_KEY
 .venv/bin/python -m ugokie split art.png -o out/hero --cloth --pose idle=idle.png --pose wave=wave.png --raised wave=R
 .venv/bin/python -m ugokie export out/hero/rig.json -o out/web
 ```
@@ -117,7 +117,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 ## Ограничения
 
 - Только вид спереди: голова поворачивается примерно на 30 градусов, не больше.
-- Экспериментально: модели для слоёв, кроме `atlas-nb3` и `grsai-isolate`, и спрайт-листы в Godot и Unity.
+- Экспериментально: модели для слоёв, кроме `atlas-nb3`, `grsai-nb3` и `grsai-isolate`, и спрайт-листы в Godot и Unity.
 
 ## Лицензия
 
