@@ -2,13 +2,13 @@ import { Puppet, japaneseSpeech, speechAt } from '../../engine/dist/index.js';
 
 // 文字列、読み、訳、身体、表情は独立。音声があれば録音の時計を使う。
 const lines = [
-  ['あっ、こっちこっち！', 'あっ、こっちこっち！', 'Hey, over here!', 'wave', 'smile', './voice/01.mp3', [0.64]],
-  ['ねえ、あの灯り、見える？', 'ねえ、あのあかり、みえる？', 'See those lights over there?', 'talk', 'neutral', './voice/02.mp3', [0.65, 1.65]],
+  ['あっ、こっちこっち！', 'あっ、こっちこっち！', 'Hey, over here!', 'wave', 'smile', './voice/01.mp3', [0.49]],
+  ['ねえ、あの灯り、見える？', 'ねえ、あのあかり、みえる？', 'See those lights over there?', 'talk', 'neutral', './voice/02.mp3', [0.61, 1.5]],
   ['えっ、先に行くの？', 'えっ、さきにいくの？', 'Wait, you’re going on ahead?', 'tilt', 'surprised', './voice/03.mp3', [0.58]],
-  ['もう！　ひとりで行かないでよ。', 'もう！ひとりでいかないでよ。', 'Hey! Don’t go off on your own!', 'protest', 'angry', './voice/04.mp3', [0.74]],
+  ['もう！　ひとりで行かないでよ。', 'もう！ひとりでいかないでよ。', 'Hey! Don’t go off on your own!', 'protest', 'angry', './voice/04.mp3', [0.91]],
   ['……心配したんだから。', '…しんぱいしたんだから。', '…I was worried about you.', 'talk', 'sad', './voice/05.mp3', []],
-  ['ほら、手を出して。', 'ほら、てをだして。', 'Here, give me your hand.', 'hold', 'smile', './voice/06.mp3', [0.61]],
-  ['ふふっ。今度は、一緒に行こうね。', 'ふふっ。こんどわ、いっしょにいこうね。', 'Hehe. Let’s go together this time, okay?', 'delight', 'happy', './voice/07.mp3', [0.81, 1.82]],
+  ['ほら、手を出して。', 'ほら、てをだして。', 'Here, give me your hand.', 'hold', 'smile', './voice/06.mp3', [0.69]],
+  ['ふふっ。今度は、一緒に行こうね。', 'ふふっ。こんどわ、いっしょにいこうね。', 'Hehe. Let’s go together this time, okay?', 'delight', 'happy', './voice/07.mp3', [1.24, 1.97]],
 ];
 const copy = {
   en: {

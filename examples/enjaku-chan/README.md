@@ -35,5 +35,5 @@ The [script](avg.js) pairs each line with a kana reading, an expression, a gestu
 | Media | Source |
 | --- | --- |
 | [Enjaku](rig.json) | Suzatei · [Artwork notice](LICENSE.md) |
-| [Japanese dialogue](voice) | MiniMax Speech 2.8 HD · Graceful Maiden |
+| [Japanese dialogue](voice) | Fish Audio Drama 3 · Enjaku (custom Japanese voice) |
 | [Lanterns at Dusk](lanterns-at-dusk.mp3) | Google Lyria 4 · instrumental |
