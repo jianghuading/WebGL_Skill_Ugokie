@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">一张立绘，变成自己会动的角色。</p>
+<p align="center">让一张立绘开口说话，随台词变换动作和表情。</p>
 
 <p align="center">
   <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="一张图拆成 44 个图层，再变成会自己挥手、鞠躬的角色"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="焰雀酱在黄昏中挥手说话，左侧波形随日语台词推进"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>观看有声演示</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">运行互动示例</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">日语口型</a>
+</p>
 
 Ugokie（動き絵，意思是“会动的画”）把一张角色立绘变成 **Live2D 风格**的角色，用在网站和游戏里。图像模型把画拆成透明图层，Python 负责修补和绑定，再由一个小巧的 WebGL2 引擎让角色动起来。可以当作 skill 装进 Codex、Gemini CLI、Antigravity、OpenCode、Claude Code 等 AI 助手，也可以单独使用。
 
 ## 特点
 
+- **日语口型** · 每句台词都能单独指定动作和表情。引擎根据假名估算五种元音的口型，在录音停顿时闭嘴。
 - **自己会动**：呼吸、眨眼、头发和衣摆飘动，每隔几秒换一个动作。
 - **拆层模型可选**：Nano Banana 3、Seedream 5.5、Qwen-Image-Layered、Ideogram Layerize，或 See-through 导出的 PSD。
 - **表情单独绘制**：闭眼、笑眼和张嘴可以按原画的风格画出来。
 - **可以直接用在游戏里**：在 PixiJS、Phaser、Three.js 里实时播放；为 Godot 和 Unity 导出透明序列帧图。
 - **体贴访客**：不在画面里时自动休息；访客设置了“减弱动态效果”时保持静止。
+
+<details>
+<summary>一张立绘如何拆成 44 个图层</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="一张图拆成 44 个图层，再变成会自己挥手、鞠躬的角色"></p>
+
+</details>
 
 ## 试一试
 
@@ -53,7 +69,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
 
-然后打开 <http://127.0.0.1:8765/studio/>
+Windows PowerShell 用户可以在仓库根目录运行以下命令。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m ugokie serve
+```
+
+打开 <http://127.0.0.1:8765/studio/>。工作室默认使用英文，也可以切换到[日文](http://127.0.0.1:8765/studio/?lang=ja)或[简体中文](http://127.0.0.1:8765/studio/?lang=zh)。
+
+打开[焰雀酱的对话《灯りの約束》](http://127.0.0.1:8765/examples/enjaku-chan/avg.html)，点击「Auto」连播七句台词。「Close-up」可以近看眨眼和口型，「日本語」切换为纯日文。说话时音乐会自动降低，可在「Audio → Music」调节。
+
+在仓库根目录运行 `node examples/enjaku-chan/build-avg.mjs` 可生成能双击打开的 `out/enjaku-avg.html`。修改引擎后先运行 `node --no-warnings engine/build.mjs`。接入网页游戏请看[日语口型接口](docs/formats.md#japanese-dialogue)。
+
+在「游戏序列帧图」里选择动作、单帧高度和帧率，即可预览总帧数和图集尺寸。若超过 8192 × 8192 像素，请降低高度或帧率。导出时可以取消。浏览器若只保存了一个文件，可用导出按钮下方的 PNG 和 JSON 链接分别下载。
 
 ## 安装为 AI 助手的 skill
 
@@ -156,6 +186,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">作者：<b>Suzatei</b> 和 <b>Claude</b>。灵感来自 Live2D。</p>
+<p align="center">作者：<b>Suzatei</b>、<b>Claude</b>、<b>OpenAI Codex</b>。灵感来自 Live2D。</p>
 
 <p align="center"><sub>本项目独立开发，与 Live2D 公司无关，也未获其认可。“Live2D”是该公司的商标。Ugokie 使用自己的格式，不读取也不生成 Cubism 的 <code>.moc3</code> 文件。</sub></p>

@@ -1,7 +1,8 @@
 /** WebGL2 の描画：パーツごとのテクスチャ付きメッシュ、柔らかい切り抜き、前髪の影、ワイヤーフレーム。 */
 import type { Params, Rig, RigPart } from './types.ts';
 import type { Chain } from './physics.ts';
-import { deformPoint, liveOpacity, makePose } from './deform.ts';
+import { bodyPoint, deformPoint, liveOpacity, makePose } from './deform.ts';
+import { ramp, smooth } from './math.ts';
 
 const VERT = `#version 300 es
 in vec2 a_pos; in vec2 a_uv;
@@ -18,7 +19,7 @@ out vec4 color;
 void main() {
   vec4 c = texture(u_tex, v_uv);           // 乗算済みアルファ
   c = mix(c, vec4(u_tint.rgb * c.a, c.a), u_tint.a);
-  float m = u_clip ? texture(u_mask, gl_FragCoord.xy / u_size).a : 1.0;
+  float m = u_clip ? texture(u_mask, gl_FragCoord.xy / u_size).r : 1.0;
   color = c * (u_opacity * m);
 }`;
 
@@ -37,6 +38,7 @@ export interface View { zoom: number; panX: number; panY: number }
 
 interface Mesh {
   part: RigPart;
+  opacity: number;
   rest: Float32Array;
   live: Float32Array;
   vao: WebGLVertexArrayObject;
@@ -67,6 +69,8 @@ export class Renderer {
   readonly hidden = new Set<string>();
   /** 現在の腕ポーズ。他のポーズのパーツは描かない。 */
   pose = '';
+  /** 腕の移動中は 0 が待機、1 が指定ポーズ。 */
+  armProgress = 1;
   /** 全身の不透明度。 */
   opacity = 1;
   /** ページのレイアウトではなく、このピクセルサイズで描く。 */
@@ -182,7 +186,7 @@ export class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { part, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
+    return { part, opacity: 1, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
   }
 
   /** リグ上のキャンバスピクセル → ページの CSS ピクセル、およびその逆。 */
@@ -216,7 +220,8 @@ export class Renderer {
       mask = { texture: gl.createTexture()!, frame: gl.createFramebuffer()! };
       this.masks.set(id, mask);
       gl.bindTexture(gl.TEXTURE_2D, mask.texture);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.maskW, this.maskH);
+      // 切り抜きにはアルファだけあればよい。白で描いた乗算済みの赤成分を使う。
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, this.maskW, this.maskH);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -228,19 +233,17 @@ export class Renderer {
 
   private draw(mesh: Mesh, opacity: number, clip?: string, tint: readonly number[] = [0, 0, 0, 0], dx = 0, dy = 0): void {
     const gl = this.gl;
-    gl.useProgram(this.main);
     const [sx, sy, ox, oy] = this.viewVec;
     gl.uniform4f(this.at(this.main, 'u_view'), sx, sy, ox + dx * sx, oy + dy * sy);
-    gl.uniform2f(this.at(this.main, 'u_size'), this.canvas.width, this.canvas.height);
     gl.uniform1f(this.at(this.main, 'u_opacity'), opacity);
     gl.uniform4f(this.at(this.main, 'u_tint'), tint[0], tint[1], tint[2], tint[3]);
-    gl.uniform1i(this.at(this.main, 'u_tex'), 0);
-    gl.uniform1i(this.at(this.main, 'u_mask'), 1);
     const mask = clip ? this.masks.get(clip) : undefined;
     gl.uniform1i(this.at(this.main, 'u_clip'), mask ? 1 : 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, mask ? mask.texture : null);
-    gl.activeTexture(gl.TEXTURE0);
+    if (mask) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, mask.texture);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     gl.bindTexture(gl.TEXTURE_2D, mesh.texture);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
@@ -250,17 +253,54 @@ export class Renderer {
     const gl = this.gl, rig = this.rig;
     this.resize(view);
     const pose = makePose(params);
+    const neckBase = bodyPoint(rig, pose, ...rig.anchors.neck);
+    const home = rig.poses?.[0] ?? '';
+    const wave = this.pose === 'wave';
+    const progress = smooth(this.armProgress);
+    const activePose = this.armProgress < (wave ? 0.12 : 0.5) ? home : this.pose;
+    const fold = wave ? 1 - progress : 0;
+    let shift = 0;
+    if (this.pose === 'hold' && this.armProgress < 1) {
+      const rest = this.byId.get('hands@' + home)?.part.rect, hold = this.byId.get('hands@hold')?.part.rect;
+      if (rest && hold) {
+        const rise = rest[1] + rest[3] * 0.5 - hold[1] - hold[3] * 0.5;
+        shift = rise * ((activePose === home ? 0 : 1) - progress);
+      }
+    }
 
-    const active = this.meshes.filter((m) => !m.part.pose || m.part.pose.includes(this.pose));
-    for (const mesh of active) {
+    // 表示中のパーツが使うマスクだけを作る。非表示のパーツもマスクや影には必要になる。
+    const shown: Mesh[] = [], bangs: Mesh[] = [];
+    const needed = new Set<string>();
+    let face: Mesh | undefined;
+    for (const mesh of this.meshes) {
+      const part = mesh.part;
+      if (this.hidden.has(part.id) || (part.pose && !part.pose.includes(activePose))) continue;
+      mesh.opacity = liveOpacity(part, params);
+      if (part.role === 'prop' && part.pose) mesh.opacity *= ramp(0.5, 0.88, this.armProgress);
+      if (part.role === 'hair_front') bangs.push(mesh);
+      if (part.role === 'face' && !face) face = mesh;
+      if (part.clip && mesh.opacity > 0) needed.add(part.clip);
+      // 腕を下ろす区間では、ひじの切り口を袖の奥に隠す。
+      const cuff = fold > 0.5 && part.role === 'forearm'
+        ? shown.findIndex((m) => m.part.side === part.side && m.part.id.startsWith('sleeve_')) : -1;
+      if (cuff < 0) shown.push(mesh);
+      else shown.splice(cuff, 0, mesh);
+    }
+    if (face && bangs.length) needed.add(face.part.id);
+    const update = (mesh: Mesh) => {
       const chain = mesh.part.chain ? chains.get(mesh.part.chain) : undefined;
+      const move = shift && (mesh.part.id.startsWith('hands') || mesh.part.role === 'prop') ? shift : 0;
       for (let i = 0; i < mesh.rest.length; i += 2) {
-        const at = deformPoint(rig, mesh.part, params, pose, chain, mesh.rest[i], mesh.rest[i + 1]);
+        const at = deformPoint(rig, mesh.part, params, pose, chain, mesh.rest[i], mesh.rest[i + 1], neckBase, fold, move);
         mesh.live[i] = at[0];
         mesh.live[i + 1] = at[1];
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positions);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.live);
+    };
+    for (const mesh of shown) {
+      if (needed.has(mesh.part.id)) continue;
+      if (mesh.opacity > 0 || this.wireframe || mesh.part.role === 'hair_front') update(mesh);
     }
 
     // マスクはステンシルではなくテクスチャなので、切り抜いた縁もなめらかなまま。
@@ -272,41 +312,41 @@ export class Renderer {
     }
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
-    const face = this.meshes.find((m) => m.part.role === 'face');
-    const needed = new Set(rig.parts.flatMap((p) => (p.clip ? [p.clip] : [])));
-    if (face) needed.add(face.part.id);
+    gl.useProgram(this.main);
+    gl.uniform2f(this.at(this.main, 'u_size'), this.canvas.width, this.canvas.height);
+    gl.uniform1i(this.at(this.main, 'u_tex'), 0);
+    gl.uniform1i(this.at(this.main, 'u_mask'), 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
     for (const id of needed) {
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.activeTexture(gl.TEXTURE0);
+      const mesh = this.byId.get(id)!;
+      update(mesh);
       const target = this.mask(id);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      this.draw(this.byId.get(id)!, 1);
+      this.draw(mesh, 1, undefined, [1, 1, 1, 1]);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const shown = active.filter((m) => !this.hidden.has(m.part.id));
-    const bangs = shown.filter((m) => m.part.role === 'hair_front');
-    const lastBangs = bangs.length ? shown.lastIndexOf(bangs[bangs.length - 1]) : -1;
+    const lastBangs = bangs[bangs.length - 1];
     const r = rig.anchors.head.radius;
-    shown.forEach((mesh, index) => {
-      const opacity = liveOpacity(mesh.part, params);
-      if (opacity > 0.003) this.draw(mesh, opacity, mesh.part.clip);
+    for (const mesh of shown) {
+      if (mesh.opacity > 0.003) this.draw(mesh, mesh.opacity, mesh.part.clip);
       if (mesh === face) {
         // 前髪が肌に柔らかい影を落とす。頭が回ると影もずれる。
         for (const hair of bangs) {
           this.draw(hair, 0.2, face.part.id, [0.8, 0.36, 0.3, 1], -pose.sinX * r[0] * 0.08, r[1] * (0.055 - pose.sinY * 0.05));
         }
       }
-      if (index === lastBangs) {
+      if (mesh === lastBangs) {
         for (const under of shown) {
           const through = under.part.showThrough ?? 0;
-          if (through > 0) this.draw(under, through * liveOpacity(under.part, params), under.part.clip);
+          if (through > 0 && under.opacity > 0) this.draw(under, through * under.opacity, under.part.clip);
         }
       }
-    });
+    }
 
     if (this.opacity < 1) {
       // 完成した絵全体を薄くする。パーツごとに薄くすると、下のレイヤーが透けてしまう。

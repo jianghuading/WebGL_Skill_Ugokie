@@ -4,9 +4,10 @@ import { Chain } from '../src/physics.ts';
 import { deformPoint, liveOpacity, makePose } from '../src/deform.ts';
 import { gridIndices } from '../src/renderer.ts';
 import { LOOP, NEUTRAL, RANGES, type Params, type Rig, type RigPart } from '../src/types.ts';
-import { ACTIONS, Blink, EXPRESSIONS, FADE, fadeOpacity, idle } from '../src/motion.ts';
-import { layout } from '../src/sheet.ts';
-import { checkRig, retry } from '../src/puppet.ts';
+import { ACTIONS, Blink, EXPRESSIONS, FADE, idle } from '../src/motion.ts';
+import { japaneseSpeech, speechAt } from '../src/speech.ts';
+import { layout, renderSheet } from '../src/sheet.ts';
+import { checkRig, Puppet, retry } from '../src/puppet.ts';
 
 const part = (id: string, role: RigPart['role'], rect: RigPart['rect'], more: Partial<RigPart> = {}): RigPart =>
   ({ id, role, rect, file: `${id}.png`, ...more });
@@ -187,10 +188,79 @@ test('every action starts and ends at rest, moves in between, and never aims the
   }
 });
 
-test('a pose change is invisible at the moment the arms swap', () => {
-  assert.equal(fadeOpacity(0), 1);
-  assert.equal(fadeOpacity(FADE.seconds), 1);
-  assert.ok(fadeOpacity(FADE.seconds * FADE.out) < 1e-9);
+test('a pose change reverses without losing opacity or snapping to an obsolete pose', () => {
+  const { puppet } = testPuppet(['idle', 'wave', 'hold']);
+  puppet.renderer.opacity = 0.8;
+  puppet.play('wave');
+  puppet.tick(FADE.seconds * 0.4);
+  assert.equal(puppet.renderer.pose, 'wave');
+  assert.ok(Math.abs(puppet.renderer.armProgress - 0.4) < 1e-7);
+  puppet.play('hold');
+  puppet.tick(FADE.seconds * 0.1);
+  assert.ok(Math.abs(puppet.renderer.armProgress - 0.3) < 1e-7);
+  puppet.play('wave');
+  puppet.tick(FADE.seconds * 0.1);
+  assert.ok(Math.abs(puppet.renderer.armProgress - 0.4) < 1e-7);
+  puppet.play('hold');
+  for (let i = 0; i < 45; i++) {
+    puppet.tick(1 / 60);
+    assert.equal(puppet.renderer.opacity, 0.8);
+  }
+  assert.equal(puppet.renderer.pose, 'hold');
+  assert.equal(puppet.renderer.armProgress, 1);
+  puppet.stopAction();
+  puppet.tick(FADE.seconds);
+  assert.equal(puppet.renderer.pose, 'idle');
+});
+
+test('the far eye retains most of its width at full yaw', () => {
+  const eye = rig.parts[5];
+  const p = pose({ headX: 30 });
+  const xs = [477, 553].map(x => deformPoint(rig, eye, p, makePose(p), undefined, x, 370)[0]);
+  assert.ok(xs[1] - xs[0] > 76 * 0.73);
+});
+
+test('dialogue separates the voice, face and gesture and closes the mouth in silence', () => {
+  const { puppet } = testPuppet(['idle', 'wave']);
+  puppet.actionFaces = puppet.autoAction = puppet.autoBlink = false;
+  puppet.expression = 'angry';
+  puppet.play('wave');
+  puppet.speech = speechAt(japaneseSpeech('う'), 0.08);
+  for (let i = 0; i < 100; i++) puppet.tick(1 / 60);
+  assert.equal(puppet.action, 'wave');
+  assert.ok(puppet.now.mouthWidth < -0.7 && puppet.now.mouthOpen > 0.25);
+  assert.ok(puppet.now.browAngle > 0.7 && puppet.now.eyeL > 0.7);
+  puppet.expression = 'happy';
+  puppet.speech = speechAt([], 0);
+  for (let i = 0; i < 30; i++) puppet.tick(1 / 60);
+  assert.ok(puppet.now.eyeL < 0.1 && puppet.now.mouthOpen < 0.01);
+});
+
+test('Japanese readings distinguish five vowels, digraphs, stops and long vowels', () => {
+  const vowels = japaneseSpeech('アイウエオ');
+  assert.deepEqual(vowels.map(c => c.vowel), ['a', 'i', 'u', 'e', 'o']);
+  assert.ok(vowels[1].mouthWidth > 0 && vowels[2].mouthWidth < 0);
+  const cues = japaneseSpeech('きょう、ちょっとまって', 3);
+  assert.deepEqual(cues.map(c => c.vowel), ['o', 'u', 'rest', 'o', 'rest', 'o', 'a', 'rest', 'e']);
+  assert.ok(Math.abs(cues.at(-1)!.end - 3) < 1e-6);
+  const long = japaneseSpeech('ｺｰﾋｰ');
+  assert.deepEqual(long.map(c => c.vowel), ['o', 'i']);
+  assert.ok(long[0].end > vowels[0].end);
+  assert.throws(() => japaneseSpeech('今日'), /kana/);
+  assert.equal(speechAt(cues, -1).mouthOpen, 0);
+  assert.equal(speechAt(cues, 4).mouthOpen, 0);
+  assert.equal(speechAt(japaneseSpeech('ま'), 0.01).mouthOpen, 0);
+});
+
+test('audio clock closes lips during leading, internal and trailing silences', () => {
+  const pcm = new Float32Array(1000);
+  pcm.fill(0.25, 100, 400);
+  pcm.fill(-0.35, 600, 900);
+  const track = japaneseSpeech('い、う', 1, pcm);
+  for (const t of [0, 0.45, 0.5, 0.91, 1]) assert.equal(speechAt(track, t).mouthOpen, 0);
+  assert.ok(speechAt(track, 0.2).mouthWidth > 0);
+  assert.ok(speechAt(track, 0.7).mouthWidth < 0);
+  assert.deepEqual(japaneseSpeech('あ', 1, new Float32Array(200)), []);
 });
 
 test('a waving forearm keeps its elbow and length; sleeve and ribbon with one root move as one', () => {
@@ -217,6 +287,99 @@ test('sprite sheets stay within the texture limit and hold every frame', () => {
   const small = layout({ name: 'wave', seconds: 3.8, loop: false }, [1024, 1536], 512, 12);
   assert.ok(small.cols * small.w <= 4096 && small.rows * small.h <= 4096);
   assert.throws(() => layout({ name: 'idle', seconds: 8, loop: true }, [1024, 1536], 2048, 60), /do not fit/);
+});
+
+test('a wide frame cannot overflow, and narrow frames can use the last available column', () => {
+  const clip = { name: 'test', seconds: 1, loop: false };
+  assert.deepEqual(layout(clip, [110, 510], 510, 9, 1000), { count: 9, w: 110, h: 510, cols: 9, rows: 1 });
+  assert.throws(() => layout(clip, [3, 1], 400, 1, 1000), /do not fit/);
+  for (const value of [0, -1, NaN, Infinity, 0.01]) {
+    assert.throws(() => layout(clip, rig.canvas, value, 12));
+    assert.throws(() => layout(clip, rig.canvas, 512, value));
+  }
+});
+
+// WebGL の代わりに、描画の直前のパラメーターと毛束の角度を調べる。
+function testPuppet(poses?: string[]) {
+  const gl = new Proxy({}, { get: () => () => ({}) });
+  const canvas = { getContext: () => gl } as unknown as HTMLCanvasElement;
+  const puppet = new Puppet(canvas, { ...rig, poses }, new Map(rig.parts.map((p) => [p.id, canvas])));
+  let snapshot: object = {};
+  puppet.renderer.render = (params, chains) => {
+    snapshot = { ...params, angles: [...chains.values()].map((c) => [...c.angles]) };
+  };
+  return { puppet, snapshot: () => snapshot };
+}
+
+test('sequential export matches seeking each frame, including physics and fractional step times', () => {
+  const sequence = testPuppet(), reference = testPuppet();
+  for (const name of ['laugh', null]) {
+    for (const i of sequence.puppet.poseFrames(name, 24, 8)) {
+      reference.puppet.pose(name, name ? i / 8 : 0, name ? 0 : i / 8);
+      assert.deepEqual(sequence.snapshot(), reference.snapshot(), `${name} frame ${i}`);
+    }
+  }
+});
+
+test('invalid frame times leave the puppet ready for the next tick', () => {
+  const { puppet } = testPuppet(), reference = testPuppet().puppet;
+  assert.throws(() => puppet.pose(null, Infinity), RangeError);
+  assert.throws(() => puppet.poseFrames('wave', 5, 0).next(), RangeError);
+  for (const dt of [NaN, Infinity, -1]) puppet.tick(dt);
+  puppet.tick(1 / 60);
+  reference.tick(1 / 60);
+  assert.deepEqual(puppet.now, reference.now);
+});
+
+test('hidden clip sources still deform, invisible layers only upload in mesh view', () => {
+  let uploads = 0, draws = 0;
+  const gl = new Proxy({
+    bufferSubData() { uploads++; },
+    drawElements() { draws++; },
+  }, { get: (target, key) => Reflect.get(target, key) ?? (() => ({})) });
+  const canvas = { getContext: () => gl } as unknown as HTMLCanvasElement;
+  const parts = [
+    part('white', 'eye_white', [475, 336, 80, 68], { side: 'L', swap: true }),
+    part('iris', 'iris', [485, 336, 60, 60], { side: 'L', swap: true, clip: 'white' }),
+    part('closed', 'lash_shut', [475, 350, 80, 25], { side: 'L' }),
+  ];
+  const puppet = new Puppet(canvas, { ...rig, parts }, new Map(parts.map((p) => [p.id, canvas])));
+  puppet.renderer.fixed = [100, 150];
+  puppet.renderer.hidden.add('white');
+  puppet.draw();
+  assert.deepEqual([uploads, draws], [2, 2]);
+  uploads = draws = 0;
+  puppet.now.eyeL = 0;
+  puppet.draw();
+  assert.deepEqual([uploads, draws], [1, 1]);
+  uploads = draws = 0;
+  puppet.renderer.wireframe = true;
+  puppet.draw();
+  assert.deepEqual([uploads, draws], [2, 3]);
+});
+
+test('cancelling an export restores the fixed size and releases the sheet canvas', async () => {
+  const { puppet } = testPuppet();
+  const abort = new AbortController(), progress: number[] = [];
+  const sheet = { width: 0, getContext: () => ({ drawImage() {} }) };
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { createElement: () => sheet } });
+  try {
+    puppet.renderer.fixed = [32, 48];
+    await assert.rejects(renderSheet(puppet, { name: 'idle', seconds: 1, loop: true }, {
+      height: 128, fps: 12, signal: abort.signal, onProgress(done, total) {
+        assert.equal(total, 12);
+        progress.push(done);
+        if (done === 3) abort.abort();
+      },
+    }), { name: 'AbortError' });
+    assert.deepEqual(progress, [1, 2, 3]);
+    assert.deepEqual(puppet.renderer.fixed, [32, 48]);
+    assert.equal(sheet.width, 0);
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'document', before);
+    else Reflect.deleteProperty(globalThis, 'document');
+  }
 });
 
 test('a closing eye shows exactly one drawing at any moment', () => {

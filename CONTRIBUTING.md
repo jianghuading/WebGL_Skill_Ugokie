@@ -20,7 +20,7 @@ Code comments are in Japanese; names, messages and docs are in English.
 | Repair | `ugokie/parts.py`, `expressions.py` | Closes holes behind the face, removes repeated ribbons and skin, extracts drawn expressions |
 | Cloth | `ugokie/cloth.py` | Frees the front hem and the sleeves below the hands, and extends the cloth behind them so that no background shows |
 | Rig | `ugokie/rig.py` | Measures joints from the pixels and writes `rig.json` |
-| Animate | `engine/src/` | Mesh deformation, damped-oscillator physics, soft clipping, whole-figure fades |
+| Animate | `engine/src/` | Mesh deformation, damped-oscillator physics, soft clipping, arm transitions and Japanese lip sync |
 
 ## License of contributions
 

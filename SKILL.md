@@ -20,14 +20,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # 初回だ
 
 - It **performs by itself**: a resting loop, and every 5 to 9 seconds another action, never the same twice in a row. A click plays the next one at once. The eyes look ahead, wherever the pointer is.
 - At rest the hands are **down, folded at the waist**. A raised or holding pose belongs to an action.
-- Between two arm poses the **whole figure** fades out and in within 0.34 s, and the arms swap while nothing is visible.
+- Keep the face and body visible during arm changes. Inspect the elbow arc, the cuff and the hands while switching between `idle`, `wave` and `hold`, including an interrupted action.
+- In a visual novel, turn off `autoAction` and `actionFaces` so the script controls gestures and emotion. Use `japaneseSpeech` and `speechAt` with a kana reading for lip sync. See the [dialogue example](examples/enjaku-chan/avg.js).
 - Closed eyes and the open mouth are **drawings of their own** that switch in one frame.
 - Edges are judged **zoomed in on a dark background**.
 - With the system's reduced-motion setting on, it stands still.
 
 The engine does all of this. New actions go into `ACTIONS` in `engine/src/motion.ts` and follow the same rules.
 
-> 日本語：ひとりでに動く（マウスは追わない）。待機中は手を下ろして腰の前で重ねる。腕が変わるときは全身をフェード。目と口は専用の絵に一瞬で切り替える。縁は暗い背景で拡大して確認する。
+> 日本語：マウスは追わない。待機中は手を下ろして腰の前で重ねる。腕を切り替えても顔と体は表示し続ける。会話中は台本から表情と動作を指定し、口形は読み仮名と音声から決める。
 
 ## 1. Art and poses
 
@@ -83,6 +84,8 @@ puppet.resume()                           // 再開
 Done when: on dark, you have seen the resting loop at several moments and every action at its widest point, zoomed in on eyes, mouth, jaw, cuffs, elbows, hair tips and hems, plus fast clicking and a phone width, with no console errors.
 
 When anything looks wrong: [docs/fixing.md](docs/fixing.md). `examples/enjaku-chan` is a finished character to compare against.
+
+For dialogue, check both the half-body shot and the close-up. Inspect the far eye at head turns of ±30, half blinks, all five vowels, and closed lips during silent gaps. Step through the first 0.34 seconds of a wave at 60 Hz with `puppet.play('wave')` and `puppet.step(1/60)`. A single `pose()` samples the settled arm pose and skips the transition.
 
 > 日本語：暗い背景で拡大し、全動作の目・口・あご・袖口・毛先を確認する。
 

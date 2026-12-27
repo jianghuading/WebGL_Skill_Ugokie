@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="一張圖拆成 44 個圖層，再變成會自己揮手、鞠躬的角色"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="焰雀醬在黃昏中揮手說話，左側波形隨日語台詞推進"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>觀看有聲示範</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">執行互動範例</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">日語嘴型</a>
+</p>
 
 Ugokie（動き絵，意思是「會動的畫」）把一張角色立繪變成 **Live2D 風格**的角色，用在網站和遊戲裡。影像模型把畫拆成透明圖層，Python 負責修補和綁定，再由一個小巧的 WebGL2 引擎讓角色動起來。可以當作 skill 裝進 Codex、Gemini CLI、Antigravity、OpenCode、Claude Code 等 AI 助理，也可以單獨使用。
 
 ## 特色
 
+- **日語嘴型** · 每句台詞都能分別指定動作和表情。引擎依假名估算母音嘴型，並在錄音停頓時閉嘴。
 - **自己會動**：呼吸、眨眼、頭髮和衣襬飄動，每隔幾秒換一個動作。
 - **拆層模型可選**：Nano Banana 3、Seedream 5.5、Qwen-Image-Layered、Ideogram Layerize，或 See-through 匯出的 PSD。
 - **表情單獨繪製**：閉眼、笑眼和張嘴可以依原畫的風格畫出來。
 - **可以直接用在遊戲裡**：在 PixiJS、Phaser、Three.js 裡即時播放；為 Godot 和 Unity 匯出透明的序列影格圖。
 - **體貼訪客**：不在畫面裡時自動休息；訪客設定了「減少動態效果」時保持靜止。
+
+<details>
+<summary>一張立繪如何拆成 44 個圖層</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="一張圖拆成 44 個圖層，再變成會自己揮手、鞠躬的角色"></p>
+
+</details>
 
 ## 試試看
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">作者：<b>Suzatei</b> 和 <b>Claude</b>。靈感來自 Live2D。</p>
+<p align="center">作者：<b>Suzatei</b>、<b>Claude</b>、<b>OpenAI Codex</b>。靈感來自 Live2D。</p>
 
 <p align="center"><sub>本專案獨立開發，與 Live2D 公司無關，也未獲其認可。「Live2D」是該公司的商標。Ugokie 使用自己的格式，不讀取也不產生 Cubism 的 <code>.moc3</code> 檔案。</sub></p>

@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Uma imagem vira 44 camadas e depois um personagem que acena e se curva sozinho"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku acena ao anoitecer ao lado da forma de onda da sua voz"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Ver com som</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Executar a cena</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Sincronização labial em japonês</a>
+</p>
 
 Ugokie (動き絵, “imagem em movimento”) transforma uma única ilustração em um personagem no **estilo Live2D** para sites e jogos. Um modelo de imagem separa o desenho em camadas transparentes, o Python as repara e cria o rig, e um pequeno motor WebGL2 lhes dá vida. Use como skill no Codex, Gemini CLI, Antigravity, OpenCode, Claude Code e outros agentes de IA, ou sozinho.
 
 ## Recursos
 
+- **Sincronização labial em japonês** · Escolha o gesto e a expressão de cada fala. Os kana orientam a forma dos lábios e a boca se fecha nas pausas da gravação.
 - **Move-se sozinho**: respiração, piscar de olhos, cabelo e tecido balançando e uma nova ação a cada poucos segundos.
 - **Escolha o modelo de camadas**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize ou um PSD do See-through.
 - **Expressões desenhadas**: olhos fechados, olhos sorridentes e boca aberta podem ser desenhados no estilo original.
 - **Pronto para jogos**: ao vivo no PixiJS, Phaser e Three.js; folhas de sprites transparentes para Godot e Unity.
 - **Atencioso**: descansa fora da tela e fica parado para quem prefere menos movimento.
+
+<details>
+<summary>De uma ilustração a 44 camadas</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Uma imagem vira 44 camadas e depois um personagem que acena e se curva sozinho"></p>
+
+</details>
 
 ## Experimente
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Criado por <b>Suzatei</b> e <b>Claude</b>. Inspirado no Live2D.</p>
+<p align="center">Criado por <b>Suzatei</b>, <b>Claude</b> e <b>OpenAI Codex</b>. Inspirado no Live2D.</p>
 
 <p align="center"><sub>Projeto independente, sem vínculo com a Live2D Inc. nem aprovação dela. “Live2D” é marca da empresa. O Ugokie usa um formato próprio e não lê nem grava arquivos <code>.moc3</code> do Cubism.</sub></p>

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">1 枚の立ち絵が、ひとりでに動くキャラクターに。</p>
+<p align="center">1 枚の立ち絵が、動いて、話して、表情を変える。</p>
 
 <p align="center">
   <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="1 枚の絵が 44 枚のレイヤーになり、ひとりでに手を振り、おじぎをするキャラクターになる"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="夕暮れに手を振って話すエンジャクと、セリフに合わせて進む音声波形"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>音声付きで見る</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md#日本語">会話デモを動かす</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">日本語の口パク</a>
+</p>
 
 Ugokie（動き絵・うごきえ）は、1 枚の立ち絵を、ウェブサイトやゲームで動く **Live2D 風**のキャラクターにします。画像モデルが絵を透明レイヤーに分け、Python が補修とリグ付けを行い、小さな WebGL2 エンジンが動かします。Codex、Gemini CLI、Antigravity、OpenCode、Claude Code などの AI エージェントのスキルとしても、単体でも使えます。
 
 ## 特長
 
+- **日本語の口パク** · セリフごとにしぐさと表情を選べます。読み仮名から母音の口形を決め、音声の途切れに合わせて口を閉じます。
 - **ひとりでに動く**：呼吸、まばたき、髪と布の揺れ。数秒ごとに新しい動作をします。
 - **レイヤー分けモデルを選べる**：Nano Banana 3、Seedream 5.5、Qwen-Image-Layered、Ideogram Layerize、または See-through の PSD。
 - **表情は専用の絵**：閉じた目、笑った目、開いた口を、元の画風で描けます。
 - **ゲームでも使える**：PixiJS・Phaser・Three.js ではリアルタイムに動作。Godot・Unity 用には透明スプライトシートを書き出せます。
 - **見る人への配慮**：画面の外では休み、「視差効果を減らす」を選んだ人には静止した姿を見せます。
+
+<details>
+<summary>1 枚の立ち絵から 44 枚のレイヤーへ</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="1 枚の絵が 44 枚のレイヤーになり、ひとりでに手を振り、おじぎをするキャラクターになる"></p>
+
+</details>
 
 ## 試す
 
@@ -53,7 +69,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m ugokie serve
 ```
 
-次のアドレスを開きます： <http://127.0.0.1:8765/studio/>
+[日本語のスタジオ](http://127.0.0.1:8765/studio/?lang=ja)を開きます。
+
+[「灯りの約束」](http://127.0.0.1:8765/examples/enjaku-chan/avg.html?lang=ja)で「自動」を選ぶと、全 7 行のセリフが流れます。「アップ」でまばたきや口の動きを確認できます。セリフの間は BGM が小さくなります。
+
+オフライン版は `node examples/enjaku-chan/build-avg.mjs` で作成できます。`out/enjaku-avg.html` をブラウザーで開いてください。[操作方法と音声クレジット](examples/enjaku-chan/README.md#日本語)
 
 ## AI エージェントのスキルとして入れる
 
@@ -156,6 +176,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">作者：<b>Suzatei</b> と <b>Claude</b>。Live2D から着想を得ました。</p>
+<p align="center">作者：<b>Suzatei</b>、<b>Claude</b>、<b>OpenAI Codex</b>。Live2D から着想を得ました。</p>
 
 <p align="center"><sub>独立したプロジェクトで、株式会社 Live2D とは関係がなく、同社の承認も受けていません。「Live2D」は同社の商標です。独自の形式を使い、Cubism の <code>.moc3</code> は読み書きしません。</sub></p>

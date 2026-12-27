@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Une image devient 44 calques, puis un personnage qui salue et s’incline tout seul"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku salue de la main au crépuscule. La forme d’onde suit sa voix."></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Voir avec le son</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Lancer la scène</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Synchronisation labiale en japonais</a>
+</p>
 
 Ugokie (動き絵, « image qui bouge ») transforme une seule illustration de personnage en personnage de **style Live2D** pour les sites web et les jeux. Un modèle d’image découpe le dessin en calques transparents, Python les répare et les articule, et un petit moteur WebGL2 leur donne vie. Utilisable comme skill dans Codex, Gemini CLI, Antigravity, OpenCode, Claude Code et d’autres agents IA, ou seul.
 
 ## Fonctionnalités
 
+- **Synchronisation labiale en japonais** · Choisissez le geste et l’expression de chaque réplique. Les kana guident la forme des lèvres et les silences de la piste audio ferment la bouche.
 - **Bouge tout seul**: respiration, clignements, cheveux et tissus qui ondulent, et une nouvelle action toutes les quelques secondes.
 - **Modèle de découpe au choix**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize ou un PSD de See-through.
 - **Expressions dessinées**: yeux fermés, yeux rieurs et bouche ouverte peuvent être dessinés dans le style de l’original.
 - **Prêt pour les jeux**: en direct dans PixiJS, Phaser et Three.js ; planches de sprites transparentes pour Godot et Unity.
 - **Attentionné**: se repose hors de l’écran et reste immobile pour les personnes qui préfèrent moins d’animations.
+
+<details>
+<summary>D’une illustration à 44 calques</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Une image devient 44 calques, puis un personnage qui salue et s’incline tout seul"></p>
+
+</details>
 
 ## Essayer
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Créé par <b>Suzatei</b> et <b>Claude</b>. Inspiré par Live2D.</p>
+<p align="center">Créé par <b>Suzatei</b>, <b>Claude</b> et <b>OpenAI Codex</b>. Inspiré par Live2D.</p>
 
 <p align="center"><sub>Projet indépendant, sans lien avec Live2D Inc. ni approbation de sa part. « Live2D » est sa marque. Ugokie utilise son propre format et ne lit ni n’écrit les fichiers Cubism <code>.moc3</code>.</sub></p>

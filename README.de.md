@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Aus einem Bild werden 44 Ebenen und dann eine Figur, die von selbst winkt und sich verbeugt"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku winkt und spricht in der Abenddämmerung. Links läuft die Wellenform ihrer Stimme."></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Mit Ton ansehen</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Szene starten</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Japanische Lippensynchronisation</a>
+</p>
 
 Ugokie (動き絵, „bewegtes Bild“) macht aus einer einzigen Charakterillustration eine Figur im **Live2D-Stil** für Websites und Spiele. Ein Bildmodell zerlegt das Bild in transparente Ebenen, Python bessert sie aus und riggt sie, und eine kleine WebGL2-Engine erweckt sie zum Leben. Nutzbar als Skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code und anderen KI-Agenten oder eigenständig.
 
 ## Funktionen
 
+- **Japanische Lippensynchronisation** · Für jede Zeile lassen sich Gestik und Mimik einzeln festlegen. Kana bestimmen die Mundform, in Sprechpausen schließt sich der Mund.
 - **Bewegt sich von selbst**: Atmen, Blinzeln, schwingende Haare und Stoffe und alle paar Sekunden eine neue Aktion.
 - **Ebenenmodell nach Wahl**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize oder eine PSD aus See-through.
 - **Gezeichnete Mimik**: Geschlossene Augen, lächelnde Augen und der offene Mund können im Stil des Originals gezeichnet werden.
 - **Bereit für Spiele**: live in PixiJS, Phaser und Three.js; transparente Sprite-Sheets für Godot und Unity.
 - **Rücksichtsvoll**: pausiert außerhalb des Bildschirms und steht still, wenn jemand reduzierte Bewegung bevorzugt.
+
+<details>
+<summary>Von einer Illustration zu 44 Ebenen</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Aus einem Bild werden 44 Ebenen und dann eine Figur, die von selbst winkt und sich verbeugt"></p>
+
+</details>
 
 ## Ausprobieren
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Von <b>Suzatei</b> und <b>Claude</b>. Inspiriert von Live2D.</p>
+<p align="center">Von <b>Suzatei</b>, <b>Claude</b> und <b>OpenAI Codex</b>. Inspiriert von Live2D.</p>
 
 <p align="center"><sub>Unabhängiges Projekt, nicht mit Live2D Inc. verbunden oder von ihr unterstützt. „Live2D“ ist deren Marke. Ugokie nutzt ein eigenes Format und liest oder schreibt keine Cubism-Dateien (<code>.moc3</code>).</sub></p>

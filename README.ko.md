@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="그림 한 장이 44개의 레이어로 나뉘고, 스스로 손을 흔들고 인사하는 캐릭터가 됩니다"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="해 질 무렵 손을 흔들며 말하는 엔자쿠와 일본어 대사의 음성 파형"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>소리와 함께 보기</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">대화 데모 실행</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">일본어 립싱크</a>
+</p>
 
 Ugokie(動き絵, “움직이는 그림”)는 캐릭터 일러스트 한 장을 웹사이트와 게임에서 쓰는 **Live2D 스타일** 캐릭터로 바꿉니다. 이미지 모델이 그림을 투명 레이어로 나누고, Python이 보정과 리깅을 하며, 작은 WebGL2 엔진이 움직임을 만듭니다. Codex, Gemini CLI, Antigravity, OpenCode, Claude Code 같은 AI 에이전트의 스킬로도, 단독으로도 쓸 수 있습니다.
 
 ## 특징
 
+- **일본어 립싱크** · 대사마다 동작과 표정을 지정할 수 있습니다. 가나에 따라 모음의 입 모양을 정하고 녹음이 잠시 멈추면 입을 닫습니다.
 - **스스로 움직임**: 숨쉬기, 눈 깜빡임, 머리카락과 옷자락의 흔들림, 그리고 몇 초마다 새로운 동작.
 - **레이어 분리 모델 선택**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize 또는 See-through의 PSD.
 - **따로 그린 표정**: 감은 눈, 웃는 눈, 벌린 입을 원화의 화풍으로 그릴 수 있습니다.
 - **게임에서 바로 사용**: PixiJS, Phaser, Three.js에서 실시간으로 재생하고, Godot와 Unity용 투명 스프라이트 시트를 내보냅니다.
 - **보는 사람을 배려**: 화면 밖에서는 쉬고, ‘동작 줄이기’를 켠 사람에게는 멈춘 모습을 보여 줍니다.
+
+<details>
+<summary>일러스트 한 장에서 레이어 44개로</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="그림 한 장이 44개의 레이어로 나뉘고, 스스로 손을 흔들고 인사하는 캐릭터가 됩니다"></p>
+
+</details>
 
 ## 사용해 보기
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">제작: <b>Suzatei</b>, <b>Claude</b>. Live2D에서 영감을 받았습니다.</p>
+<p align="center">제작: <b>Suzatei</b>, <b>Claude</b>, <b>OpenAI Codex</b>. Live2D에서 영감을 받았습니다.</p>
 
 <p align="center"><sub>독립 프로젝트이며 Live2D Inc.와 관련이 없고 승인을 받지도 않았습니다. “Live2D”는 해당 회사의 상표입니다. Ugokie는 자체 형식을 사용하며 Cubism <code>.moc3</code> 파일을 읽거나 쓰지 않습니다.</sub></p>

@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Una imagen se convierte en 44 capas y luego en un personaje que saluda y se inclina solo"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku saluda al atardecer junto a la onda de su voz en japonés"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Ver con sonido</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Ejecutar la escena</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Sincronización labial en japonés</a>
+</p>
 
 Ugokie (動き絵, «imagen en movimiento») convierte una sola ilustración en un personaje de **estilo Live2D** para sitios web y juegos. Un modelo de imagen separa el dibujo en capas transparentes, Python las repara y crea el rig, y un pequeño motor WebGL2 les da vida. Se usa como skill en Codex, Gemini CLI, Antigravity, OpenCode, Claude Code y otros agentes de IA, o por separado.
 
 ## Características
 
+- **Sincronización labial en japonés** · Elige el gesto y la expresión de cada frase. Los kana guían la forma de las vocales y la boca se cierra en las pausas de la grabación.
 - **Se mueve solo**: respiración, parpadeo, pelo y ropa que ondean, y una acción nueva cada pocos segundos.
 - **Elige el modelo de capas**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize o un PSD de See-through.
 - **Expresiones dibujadas**: los ojos cerrados, los ojos sonrientes y la boca abierta se pueden dibujar en el estilo original.
 - **Listo para juegos**: en vivo en PixiJS, Phaser y Three.js; hojas de sprites transparentes para Godot y Unity.
 - **Considerado**: descansa fuera de la pantalla y se queda quieto para quien prefiere menos movimiento.
+
+<details>
+<summary>De una ilustración a 44 capas</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Una imagen se convierte en 44 capas y luego en un personaje que saluda y se inclina solo"></p>
+
+</details>
 
 ## Pruébalo
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Creado por <b>Suzatei</b> y <b>Claude</b>. Inspirado en Live2D.</p>
+<p align="center">Creado por <b>Suzatei</b>, <b>Claude</b> y <b>OpenAI Codex</b>. Inspirado en Live2D.</p>
 
 <p align="center"><sub>Proyecto independiente, sin relación con Live2D Inc. ni aprobación de su parte. «Live2D» es su marca. Ugokie usa su propio formato y no lee ni escribe archivos <code>.moc3</code> de Cubism.</sub></p>

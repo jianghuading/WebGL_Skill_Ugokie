@@ -30,17 +30,33 @@
   <b>Русский</b>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Одна картинка становится 44 слоями, а затем персонажем, который сам машет рукой и кланяется"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Эндзяку машет рукой в сумерках. Слева видна звуковая волна её голоса."></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Смотреть со звуком</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Запустить сцену</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Синхронизация губ с японской речью</a>
+</p>
 
 Ugokie (動き絵, «движущаяся картина») превращает одну иллюстрацию в персонажа в **стиле Live2D** для сайтов и игр. Модель изображений делит рисунок на прозрачные слои, Python исправляет их и создаёт риг, а небольшой движок на WebGL2 оживляет. Работает как скилл в Codex, Gemini CLI, Antigravity, OpenCode, Claude Code и других ИИ-агентах или отдельно.
 
 ## Возможности
 
+- **Синхронизация губ с японской речью** · Для каждой реплики можно задать жест и выражение лица. По знакам каны движок подбирает форму губ для гласных, а в паузах записи персонаж закрывает рот.
 - **Двигается сам**: дыхание, моргание, колышущиеся волосы и ткань и новое действие каждые несколько секунд.
 - **Модель для слоёв на выбор**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize или PSD из See-through.
 - **Нарисованная мимика**: закрытые глаза, улыбающиеся глаза и открытый рот можно нарисовать в стиле оригинала.
 - **Готов для игр**: работает вживую в PixiJS, Phaser и Three.js; прозрачные спрайт-листы для Godot и Unity.
 - **Внимателен к зрителю**: отдыхает за пределами экрана и стоит неподвижно, если включено уменьшение движения.
+
+<details>
+<summary>От одной иллюстрации к 44 слоям</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Одна картинка становится 44 слоями, а затем персонажем, который сам машет рукой и кланяется"></p>
+
+</details>
 
 ## Попробовать
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Авторы: <b>Suzatei</b> и <b>Claude</b>. Вдохновлено Live2D.</p>
+<p align="center">Авторы: <b>Suzatei</b>, <b>Claude</b> и <b>OpenAI Codex</b>. Вдохновлено Live2D.</p>
 
 <p align="center"><sub>Независимый проект, не связанный с Live2D Inc. и не одобренный ею. «Live2D» — товарный знак этой компании. Ugokie использует собственный формат и не читает и не создаёт файлы Cubism <code>.moc3</code>.</sub></p>

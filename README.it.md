@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Un’immagine diventa 44 livelli e poi un personaggio che saluta e si inchina da solo"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku saluta al tramonto accanto alla forma d’onda della sua voce"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Guarda con audio</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Avvia la scena</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Sincronizzazione labiale in giapponese</a>
+</p>
 
 Ugokie (動き絵, «immagine in movimento») trasforma una sola illustrazione in un personaggio in **stile Live2D** per siti web e giochi. Un modello di immagini divide il disegno in livelli trasparenti, Python li ripara e crea il rig, e un piccolo motore WebGL2 li anima. Si usa come skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code e altri agenti IA, o da solo.
 
 ## Caratteristiche
 
+- **Sincronizzazione labiale in giapponese** · Scegli gesto ed espressione per ogni battuta. I kana guidano la forma delle labbra e la bocca si chiude nelle pause della registrazione.
 - **Si muove da solo**: respiro, battito delle palpebre, capelli e stoffe che ondeggiano e una nuova azione ogni pochi secondi.
 - **Modello dei livelli a scelta**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize o un PSD di See-through.
 - **Espressioni disegnate**: occhi chiusi, occhi sorridenti e bocca aperta possono essere disegnati nello stile originale.
 - **Pronto per i giochi**: dal vivo in PixiJS, Phaser e Three.js; sprite sheet trasparenti per Godot e Unity.
 - **Rispettoso**: riposa fuori dallo schermo e resta fermo per chi preferisce meno movimento.
+
+<details>
+<summary>Da una singola illustrazione a 44 livelli</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Un’immagine diventa 44 livelli e poi un personaggio che saluta e si inchina da solo"></p>
+
+</details>
 
 ## Provalo
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Creato da <b>Suzatei</b> e <b>Claude</b>. Ispirato a Live2D.</p>
+<p align="center">Creato da <b>Suzatei</b>, <b>Claude</b> e <b>OpenAI Codex</b>. Ispirato a Live2D.</p>
 
 <p align="center"><sub>Progetto indipendente, non affiliato a Live2D Inc. né approvato da essa. «Live2D» è un suo marchio. Ugokie usa un proprio formato e non legge né scrive file Cubism <code>.moc3</code>.</sub></p>

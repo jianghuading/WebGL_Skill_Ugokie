@@ -12,7 +12,7 @@ const TURN = deg(27);
 const NOD = deg(20);
 /** 頭の表面のふくらみ：中心の奥行き（頭の半径単位）と、減り方の速さ。 */
 const BULGE = 0.82;
-const FALLOFF = 1.15;
+const FALLOFF = 0.82;
 
 
 
@@ -62,20 +62,24 @@ export function bodyPoint(rig     , pose      , x        , y        )       {
 }
 
 /** 平面の絵を、丸い頭に描かれているかのように回す。首の傾きと体の動きより前に行う。 */
-export function turnHead(rig     , pose      , x        , y        , depth        )       {
+export function turnHead(rig     , pose      , x        , y        , depth        , eye                  )       {
   const { center, radius } = rig.anchors.head;
   const [rx, ry] = radius;
   const u = (x - center[0]) / rx;
   const v = (y - center[1]) / ry;
-  const z = (BULGE * Math.exp(-FALLOFF * (u * u + v * v)) + depth) * rx;
+  // 眼窩の奥行きは目の中心に寄せる。白目、瞳、まつ毛を同じ面に載せ、奥の目のつぶれを防ぐ。
+  const anchor = eye && rig.anchors.eyes[eye];
+  const a = anchor ? lerp((anchor.center[0] - center[0]) / rx, u, 0.46) : u;
+  const b = anchor ? lerp((anchor.center[1] - center[1]) / ry, v, 0.65) : v;
+  const z = (BULGE * Math.exp(-FALLOFF * (a * a + b * b)) + depth) * rx;
   const dx = x - center[0], dy = y - center[1];
   return [center[0] + dx * pose.cosX + z * pose.sinX, center[1] + dy * pose.cosY - z * pose.sinY];
 }
 
 /** 首を中心に傾けたあと、1 つの固まりとして胴体に乗る。 */
-export function carryHead(rig     , pose      , x        , y        )       {
+export function carryHead(rig     , pose      , x        , y        , neckBase       )       {
   const { neck } = rig.anchors;
-  const base = bodyPoint(rig, pose, neck[0], neck[1]);
+  const base = neckBase ?? bodyPoint(rig, pose, neck[0], neck[1]);
   const c0 = Math.cos(pose.lean), s0 = Math.sin(pose.lean);
   const dx = x - neck[0], dy = y - neck[1];
   const rx = dx * pose.cosZ - dy * pose.sinZ;
@@ -99,7 +103,10 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
   const shutLine = lerp(cy + hh * (0.62 - 0.35 * arch), cy + hh * (0.1 + 0.45 * arch), p.smileEyes);
   // 目尻は上下のまぶたが合う所なのでほとんど動かず、上下のまつ毛がつながったままになる。
   const outer = part.swap ? ramp(0.25, 1.15, part.side === 'L' ? u : -u) : 0;
-  const lid = lerp(lerp(shutLine, openLine, open), openLine, outer * 0.5);
+  // 閉じ目の絵に切り替わる直前までに上下の縁を寄せる。
+  const gap = part.swap ? clamp((open - 0.2) / 0.8, 0, 1.15) : open;
+  const lid = lerp(lerp(shutLine, openLine, gap), openLine, outer * 0.35);
+  const lower = hh * (0.22 * p.smileEyes + 0.19 * (1 - gap)) * Math.max(0, 1 - 0.45 * arch);
   switch (part.role) {
     case 'lash_upper':
       return [x, y + (lid - openLine)];
@@ -107,17 +114,19 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
     case 'lash_smile':
       return [x, y - hh * 0.7 * open]; // まぶたと一緒に下りてくる
     case 'lash_lower':
-      return [x, y - hh * 0.22 * p.smileEyes * (1 - 0.4 * arch)];
+      return [x, y - lower];
     case 'eye_white': {
       // まぶたと下の縁の間にすべてを収める。瞳はこの形で切り抜かれる。
       const floor = cy + hh * 1.1;
-      if (y >= floor) return [x, y];
-      return [x, floor - ((floor - y) / Math.max(1, floor - openLine)) * (floor - lid)];
+      if (y >= floor) return [x, y - lower];
+      return [x, floor - lower - ((floor - y) / Math.max(1, floor - openLine)) * Math.max(0.5, floor - lower - lid)];
     }
     case 'iris':
       return [x + p.gazeX * hw * 0.34, y - p.gazeY * hh * 0.26];
     case 'highlight':
-      return [x + p.gazeX * hw * 0.26, y - p.gazeY * hh * 0.2];
+      // 光源は顔と回転しないので、ハイライトは瞳の動きに少し遅れる。
+      return [x + (p.gazeX * 0.26 - p.headX / 30 * 0.07) * hw,
+        y - (p.gazeY * 0.2 - p.headY / 30 * 0.06) * hh];
     default:
       return [x, y];
   }
@@ -126,12 +135,19 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
 function mouthLocal(rig     , part         , p        , x        , y        )       {
   const { center, half } = rig.anchors.mouth;
   const u = clamp((x - center[0]) / Math.max(1, half[0]), -1.3, 1.3);
-  const curl = -p.mouthForm * half[0] * 0.22 * (u * u - 0.35);
+  const form = p.mouthForm;
+  const curl = -form * half[0] * (form < 0 ? 0.52 : 0.2) * (u * u - 0.35);
   if (part.role === 'mouth_line') return [center[0] + (x - center[0]) * (1 + 0.1 * p.mouthForm), y + curl];
   // 口の中は唇の線から下へ開く。
-  const top = part.rect[1];
-  const wide = 1 + 0.18 * p.mouthForm - 0.12 * p.mouthOpen;
-  return [center[0] + (x - center[0]) * wide, top + (y - top) * clamp(p.mouthOpen, 0, 1) + curl];
+  const open = clamp(p.mouthOpen, 0, 1);
+  const width = p.mouthWidth ?? 0;
+  const wide = (1 + 0.13 * form - 0.1 * open) * (1 + width * (width < 0 ? 0.55 : 0.25));
+  const top = lerp(center[1] - 0.14 * half[1], part.rect[1], Math.sqrt(open));
+  const round = Math.max(0, -width);
+  const v = (y - part.rect[1]) / part.rect[3];
+  const corners = lerp(0.18, 0.85, open) * (1 - 0.7 * round);
+  return [center[0] + (x - center[0]) * wide * (1 - round * 0.4 * (2 * v - 1) ** 2),
+    top + (y - part.rect[1]) * open + curl * corners];
 }
 
 /** 垂れたパーツのうち、あごより下の行は頭よりも肩に従う。 */
@@ -143,10 +159,16 @@ function hang(rig     , y        )         {
 const HANGING = new Set(['back_hair', 'hair_side']);
 
 export function deformPoint(
-  rig     , part         , p        , pose      , chain                   , x0        , y0        ,
+  rig     , part         , p        , pose      , chain                   , x0        , y0        , neckBase       ,
+  fold = 0, handShift = 0,
 )       {
   let x = x0, y = y0;
   const [px, py, pw, ph] = part.rect;
+  if (handShift) {
+    // ひじは袖の中に残して、両手と持ち物を同じ高さだけ上下させる。
+    const distance = Math.abs(x - rig.anchors.neck[0]) / rig.anchors.head.radius[0];
+    y += handShift * (part.role === 'prop' ? 1 : 1 - ramp(0.36, 1.65, distance));
+  }
 
   if (part.role.startsWith('eye') || part.role === 'iris' || part.role === 'highlight' || part.role.startsWith('lash')) {
     [x, y] = eyeLocal(rig, part, p, x, y);
@@ -175,8 +197,14 @@ export function deformPoint(
 
   if (isHeadPart(part)) {
     const depth = part.depth ?? DEPTH[part.role] ?? 0;
-    const turned = turnHead(rig, pose, x, y, depth);
-    const onHead = carryHead(rig, pose, turned[0], turned[1]);
+    if (part.role === 'face') {
+      const { head, chin } = rig.anchors;
+      y += ramp(head.center[1] + head.radius[1] * 0.4, chin[1], y) * head.radius[1] * 0.035 * p.mouthOpen;
+    }
+    const eye = part.role.startsWith('lash') || part.role === 'iris' || part.role === 'eye_white' ||
+      part.role === 'highlight' || part.role === 'brow';
+    const turned = turnHead(rig, pose, x, y, depth, eye ? part.side : undefined);
+    const onHead = carryHead(rig, pose, turned[0], turned[1], neckBase);
     if (!HANGING.has(part.role)) return onHead;
     const w = hang(rig, y0) * 0.6;
     if (w <= 0) return onHead;
@@ -202,8 +230,13 @@ export function deformPoint(
       return [cx + (qx - cx) * c - (qy - cy) * n, cy + (qx - cx) * n + (qy - cy) * c];
     };
     const wrist = turn(x, y, wx, wy, p.hand * 0.2 * ramp(0.75, 1.15, s));
-    const elbow = turn(wrist[0], wrist[1], ex, ey, p.forearm * 0.17 * ramp(-0.25, 0.2, s));
-    return bodyPoint(rig, pose, elbow[0], elbow[1]);
+    const lift = (part.side === 'L' ? -1 : 1) * fold * 2.55;
+    const elbow = turn(wrist[0], wrist[1], ex, ey, lift + p.forearm * 0.17 * ramp(-0.25, 0.2, s));
+    const tuck = Math.sqrt(size) * fold;
+    // ひじが曲がると、手首は少し手前に出て短く見える。
+    const foreshorten = 1 - 0.18 * Math.sin(fold * Math.PI);
+    return bodyPoint(rig, pose, lerp(ex, elbow[0], foreshorten) + (part.side === 'L' ? -1 : 1) * tuck * 0.16,
+      lerp(ey, elbow[1], foreshorten) + tuck * 0.2);
   }
 
   if (part.role === 'arm') {
@@ -226,7 +259,7 @@ export function deformPoint(
   const narrow = 1 - ramp(head.radius[0] * 0.5, head.radius[0] * 1.45, Math.abs(x - neck[0]));
   const w = inNeck * narrow;
   if (w <= 0) return onBody;
-  const withHead = carryHead(rig, pose, x + pose.sinX * head.radius[0] * 0.3, y);
+  const withHead = carryHead(rig, pose, x + pose.sinX * head.radius[0] * 0.3, y, neckBase);
   return [lerp(onBody[0], withHead[0], w), lerp(onBody[1], withHead[1], w)];
 }
 

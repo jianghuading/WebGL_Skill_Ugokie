@@ -14,6 +14,11 @@
   <div class="modes" id="actions" role="group" data-label="actions"></div>
 </main>
 <aside>
+  <select id="language" aria-label="Language">
+    <option value="en" lang="en">English</option>
+    <option value="ja" lang="ja">日本語</option>
+    <option value="zh" lang="zh-Hans">简体中文</option>
+  </select>
   <section>
     <h2 data-say="background"></h2>
     <div id="backs" class="chips" role="group" data-label="background"></div>
@@ -33,12 +38,22 @@
   <section>
     <h2 data-say="sheet"></h2>
     <p class="hint" data-say="sheetHint"></p>
-    <div class="row">
+    <div class="row sheet-fields">
       <label><span data-say="clip"></span> <select id="clip"></select></label>
       <label><span data-say="height"></span> <select id="size"><option>256</option><option selected>512</option><option>768</option></select></label>
       <label><span data-say="fps"></span> <select id="fps"><option>8</option><option selected>12</option><option>15</option><option>24</option></select></label>
     </div>
-    <div class="row"><button id="export" data-say="export"></button></div>
+    <p id="sheet-info" class="hint" role="status"></p>
+    <div class="row">
+      <button id="export" data-say="export" disabled></button>
+      <button id="cancel" data-say="cancel" hidden></button>
+    </div>
+    <progress id="progress" data-label="exporting" hidden></progress>
+    <p id="export-status" class="hint" role="status"></p>
+    <div id="downloads" class="row" hidden>
+      <a id="png" download>PNG</a>
+      <a id="json" download>JSON</a>
+    </div>
   </section>
   <section>
     <h2 data-say="check"></h2>

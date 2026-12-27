@@ -5,15 +5,17 @@ import { approach, clamp } from './math.js';
 import { bodyPoint, carryHead, headRoll, isHeadPart, makePose, turnHead } from './deform.js';
 import { Chain } from './physics.js';
 import { Renderer,           } from './renderer.js';
-import { ACTIONS, Blink, blinkAt, EXPRESSIONS, FADE, fadeOpacity, idle,                              } from './motion.js';
+import { ACTIONS, Blink, blinkAt, EXPRESSIONS, FADE, idle,                              } from './motion.js';
 
 /** auto：待機し、時々動作する。manual：`manual` の値に従う。 */
 
 
 const KEYS = Object.keys(NEUTRAL)                    ;
+const FACE_KEYS = new Set              (['mouthOpen', 'mouthWidth', 'mouthForm', 'browY', 'browAngle',
+  'eyeL', 'eyeR', 'smileEyes', 'gazeX', 'gazeY']);
 /** 各グループが落ち着く速さ（毎秒）。目が先、頭が続き、体が遅れる。 */
 const RATE                                        = {
-  gazeX: 18, gazeY: 18, eyeL: 28, eyeR: 28, mouthOpen: 26, headX: 8, headY: 8, headZ: 7,
+  gazeX: 18, gazeY: 18, eyeL: 28, eyeR: 28, mouthOpen: 30, mouthWidth: 24, headX: 8, headY: 8, headZ: 7,
   bodyX: 4, bodyZ: 4, armL: 5, armR: 5, forearm: 45, hand: 45, hop: 30, bow: 7, breath: 20,
 };
 
@@ -49,6 +51,10 @@ export class Puppet {
   /** 動作の開始時に呼ばれる。終わると null で呼ばれる。 */
   onAction                                             ;
   expression             = 'neutral';
+  /** 台本が表情を指定する場合は false。まばたきと口パクは独立して動く。 */
+  actionFaces = true;
+  /** 音声の休止も含めて口形を指定する。null で通常の表情と音量入力に戻る。 */
+  speech                                                  = null;
   autoBlink = true;
   physics = true;
            view       = { zoom: 1, panX: 0, panY: 0 };
@@ -69,7 +75,6 @@ export class Puppet {
           playing                                     = null;
           lastAction = '';
           wait = 1.5;
-          fade                                   = null;
   /** pose() の中では true。まばたきが時計に従うので、同じ呼び出しは必ず同じ絵になる。 */
           scripted = false;
           frame = 0;
@@ -151,44 +156,59 @@ export class Puppet {
           direct(dt        )       {
     const action                = this.playing && ACTIONS[this.playing.name];
     const pose = this.mode === 'manual' ? this.armPose : action?.pose ?? this.home;
-    if (!this.fade && pose !== this.renderer.pose) this.fade = { to: pose, t: 0 };
-    if (this.fade) {
-      this.fade.t += dt;
-      // 腕は、何も見えない瞬間に入れ替える。
-      if (this.fade.t >= FADE.seconds * FADE.out) this.renderer.pose = this.fade.to;
-      this.renderer.opacity = fadeOpacity(this.fade.t);
-      if (this.fade.t >= FADE.seconds) this.fade = null;
+    // 別の動作が割り込んだら、現在の角度から戻す。全身の不透明度には触れない。
+    const arm = this.renderer;
+    let amount = dt / FADE.seconds;
+    if (arm.pose !== pose && arm.pose !== this.home) {
+      const back = Math.min(arm.armProgress, amount);
+      arm.armProgress -= back;
+      amount -= back;
+      if (arm.armProgress === 0) arm.pose = this.home;
     }
+    if (arm.pose === this.home) {
+      arm.pose = pose;
+      arm.armProgress = pose === this.home ? 1 : 0;
+    }
+    if (arm.pose === pose) arm.armProgress = Math.min(1, arm.armProgress + amount);
     if (this.mode === 'manual') return;
     if (this.playing) {
-      if (this.renderer.pose === pose) this.playing.t += dt;
+      if (arm.pose === pose && arm.armProgress === 1) this.playing.t += dt;
       if (this.playing.t >= action .seconds) this.stopAction();
     } else if (this.autoAction && (this.wait -= dt) <= 0) this.next();
   }
 
           target(dt        )         {
     const out         = { ...NEUTRAL };
-    const add = (values                 , amount = 1) => {
-      for (const key of KEYS) if (values[key] !== undefined) out[key] += values[key]  * amount;
+    const add = (values                 , bodyOnly = false) => {
+      for (const key of KEYS) {
+        if (values[key] === undefined || (bodyOnly && FACE_KEYS.has(key))) continue;
+        out[key] += values[key] ;
+      }
     };
     // 表情は絶対値で書かれているので、平常時との差を足す。
     const wear = (name            , amount        ) => {
       const face = EXPRESSIONS[name];
       for (const key of KEYS) if (face[key] !== undefined) out[key] += (face[key]  - NEUTRAL[key]) * amount;
     };
-    let shut = 0;
+    let faceWeight = 0;
     if (this.mode === 'manual') Object.assign(out, this.manual);
     else {
       add(idle(this.clock));
       const action = this.playing && ACTIONS[this.playing.name];
       if (action) {
-        add(action.move(this.playing .t));
-        shut = action.face?.amount(this.playing .t) ?? 0;
-        if (action.face) wear(action.face.is, shut);
+        add(action.move(this.playing .t), !this.actionFaces);
+        if (this.actionFaces && action.face) {
+          faceWeight = action.face.amount(this.playing .t);
+          wear(action.face.is, faceWeight);
+        }
       }
     }
-    if (shut < 0.01) wear(this.expression, 1);
+    wear(this.expression, 1 - faceWeight);
     out.mouthOpen = Math.max(out.mouthOpen, this.voice);
+    if (this.speech) {
+      out.mouthOpen = this.speech.mouthOpen;
+      out.mouthWidth = this.speech.mouthWidth;
+    }
     const lids = this.scripted ? blinkAt(this.clock) : this.autoBlink && this.mode !== 'manual' ? this.blink.update(dt) : 1;
     out.eyeL *= lids;
     out.eyeR *= lids;
@@ -205,6 +225,7 @@ export class Puppet {
 
   /** 描かずに進める。 */
   tick(dt        )       {
+    if (!Number.isFinite(dt) || dt < 0) return;
     this.clock += dt;
     this.direct(dt);
     this.follow(dt);
@@ -247,22 +268,41 @@ export class Puppet {
 
   /** 動作をある瞬間で止め、揺れも落ち着かせる。静止画、テスト、スプライトシート用。resume() で解除。 */
   pose(name               , seconds = 0, idleTime = 0)       {
+    if (!Number.isFinite(seconds) || !Number.isFinite(idleTime)) throw new RangeError('Invalid pose time');
     const action = name ? ACTIONS[name] : null;
-    this.fade = null;
+    this.renderer.armProgress = 1;
     this.scripted = true;
     this.renderer.opacity = 1;
     this.renderer.pose = action?.pose ?? this.home;
     this.wait = Infinity;
     this.playing = name ? { name, t: 0 } : null;
     this.clock = idleTime - 2;
-    for (const chain of this.chains.values()) { chain.reset(); chain.seek(this.clock); }
+    for (const chain of this.chains.values()) chain.seek(this.clock);
     this.settle();
-    const steps = Math.round((2 + seconds) * 60);
-    for (let i = 0; i < steps; i++) {
+    this.drawSteps(0, Math.round((2 + seconds) * 60));
+  }
+
+          drawSteps(start        , end        )       {
+    for (let i = start; i < end; i++) {
       if (this.playing) this.playing.t = Math.max(0, (i + 1) / 60 - 2);
       this.advance(1 / 60);
     }
     this.draw();
+  }
+
+  /** 動作は前のコマから続けて計算する。待機はループの継ぎ目を保つために毎回同じ長さだけ助走する。 */
+  *poseFrames(name               , count        , fps        )                    {
+    if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(fps) || fps <= 0) {
+      throw new RangeError('Invalid frame count or fps');
+    }
+    let step = 0;
+    for (let i = 0; i < count; i++) {
+      const end = Math.round((2 + i / fps) * 60);
+      if (!name || i === 0) this.pose(name, 0, i / fps);
+      else this.drawSteps(step, end);
+      step = end;
+      yield i;
+    }
   }
 
   /** 開始する。または stop() や pose() のあと再開する。 */

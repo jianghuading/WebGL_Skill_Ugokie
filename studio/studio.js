@@ -1,10 +1,88 @@
-import { Puppet, EXPRESSIONS, RANGES, NEUTRAL, MicMeter, clips, renderSheet } from '../engine/dist/index.js';
+import { Puppet, EXPRESSIONS, RANGES, NEUTRAL, MicMeter, clips, layout, renderSheet } from '../engine/dist/index.js';
 import { say, translatePage } from './words.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), message = $('message');
 translatePage();
+$('language').value = document.documentElement.lang.split('-')[0];
+$('language').onchange = () => {
+  const url = new URL(location.href);
+  url.searchParams.set('lang', $('language').value);
+  location.assign(url);
+};
 const press = (group, chosen) => group.forEach((b) => b.setAttribute('aria-pressed', String(b === chosen)));
+
+function setupExport(puppet, rig) {
+  const choices = clips(puppet);
+  const fields = [$('clip'), $('size'), $('fps')];
+  const button = $('export'), cancel = $('cancel'), progress = $('progress'), status = $('export-status');
+  let twin, job;
+  for (const clip of choices) $('clip').append(new Option(say(clip.name), clip.name));
+  const settings = () => ({
+    clip: choices.find((c) => c.name === $('clip').value),
+    height: Number($('size').value), fps: Number($('fps').value),
+  });
+  const preview = () => {
+    const { clip, height, fps } = settings();
+    try {
+      const { count, w, h, cols, rows } = layout(clip, puppet.rig.canvas, height, fps);
+      $('sheet-info').textContent = `${count} ${say('frames')} · ${cols * w} × ${rows * h} px`;
+      button.disabled = false;
+    } catch {
+      $('sheet-info').textContent = say('tooLarge');
+      button.disabled = true;
+    }
+  };
+  const clearDownloads = () => {
+    for (const link of [$('png'), $('json')]) {
+      if (link.href) URL.revokeObjectURL(link.href);
+      link.removeAttribute('href');
+    }
+    $('downloads').hidden = true;
+    status.textContent = '';
+  };
+  for (const field of fields) field.addEventListener('change', () => { clearDownloads(); preview(); });
+  preview();
+  cancel.addEventListener('click', () => job?.abort());
+  button.addEventListener('click', async () => {
+    const { clip, height, fps } = settings();
+    clearDownloads();
+    job = new AbortController();
+    const { signal } = job;
+    for (const control of [...fields, button]) control.disabled = true;
+    cancel.hidden = progress.hidden = false;
+    progress.removeAttribute('value');
+    status.textContent = say('exporting');
+    try {
+      // プレビューは動かしたまま、書き出し専用の WebGL コンテキストを使い回す。
+      twin ??= await Puppet.load(document.createElement('canvas'), rig);
+      twin.view.zoom = 0.94;
+      const { image, data } = await renderSheet(twin, clip, { height, fps, signal,
+        onProgress(done, total) {
+          progress.max = total;
+          progress.value = done;
+          status.textContent = `${say('exporting')} ${done} / ${total}`;
+        },
+      });
+      const save = (link, blob, name) => {
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        link.click();
+      };
+      save($('png'), image, data.meta.image);
+      save($('json'), new Blob([JSON.stringify(data)], { type: 'application/json' }), data.meta.image.replace(/\.png$/, '.json'));
+      $('downloads').hidden = false;
+      status.textContent = say('saved');
+    } catch (error) {
+      status.textContent = signal.aborted ? say('cancelled') : say('exportFailed') + error.message;
+    } finally {
+      job = undefined;
+      cancel.hidden = progress.hidden = true;
+      for (const control of fields) control.disabled = false;
+      preview();
+    }
+  });
+}
 
 async function main() {
   const rig = new URLSearchParams(location.search).get('rig') ?? '../examples/enjaku-chan/rig.json';
@@ -45,22 +123,7 @@ async function main() {
     return b;
   });
 
-  for (const clip of clips(puppet)) $('clip').append(new Option(say(clip.name), clip.name));
-  $('export').addEventListener('click', async (e) => {
-    const clip = clips(puppet).find((c) => c.name === $('clip').value);
-    e.target.disabled = true;
-    message.textContent = say('exporting');
-    try {
-      const twin = await Puppet.load(document.createElement('canvas'), rig);
-      twin.view.zoom = 0.94;
-      const { image, data } = await renderSheet(twin, clip, { height: Number($('size').value), fps: Number($('fps').value) });
-      const save = (blob, name) => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
-      save(image, data.meta.image);
-      save(new Blob([JSON.stringify(data)], { type: 'application/json' }), data.meta.image.replace('.png', '.json'));
-      message.textContent = '';
-    } catch (error) { message.textContent = say('exportFailed') + error.message; }
-    e.target.disabled = false;
-  });
+  setupExport(puppet, rig);
 
   const faces = Object.keys(EXPRESSIONS).map((name) => {
     const b = document.createElement('button');
@@ -119,8 +182,9 @@ async function main() {
   stage.addEventListener('click', () => { if (moved < 6 && puppet.mode === 'auto') puppet.next(); });
   stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (puppet.mode === 'auto') puppet.next(); } });
   addEventListener('pointermove', (e) => {
-    const at = local(e), was = points.get(e.pointerId);
+    const was = points.get(e.pointerId);
     if (!was) return;
+    const at = local(e);
     moved += Math.hypot(at[0] - was[0], at[1] - was[1]);
     if (points.size === 2) {
       const other = [...points].find(([id]) => id !== e.pointerId)[1];
@@ -143,7 +207,8 @@ async function main() {
     for (const { key, input, value, digits } of rows) {
       const v = puppet.now[key];
       if (document.activeElement !== input || puppet.mode !== 'manual') input.value = v;
-      value.textContent = (Math.abs(v) < 0.005 ? 0 : v).toFixed(digits);
+      const label = (Math.abs(v) < 0.005 ? 0 : v).toFixed(digits);
+      if (value.textContent !== label) value.textContent = label;
     }
   });
 }

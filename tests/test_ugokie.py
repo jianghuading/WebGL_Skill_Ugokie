@@ -268,7 +268,7 @@ class Pipeline(unittest.TestCase):
     def test_folder_import_writes_a_valid_rig(self):
         with mock.patch("builtins.print"):
             self.assertEqual(main(["import-folder", str(FIGURE), "-o", str(self.out)]), 0)
-        rig = json.loads((self.out / "rig.json").read_text())
+        rig = json.loads((self.out / "rig.json").read_text(encoding="utf-8"))
         ids = {p["id"] for p in rig["parts"]}
         for p in rig["parts"]:
             self.assertTrue((self.out / p["file"]).is_file())
@@ -578,7 +578,7 @@ class ArmPoses(unittest.TestCase):
                 self.assertEqual(main(["import-folder", str(source), "-o", str(rig_dir), "--name", "a<b"]), 0)
                 self.assertEqual(main(["export", str(rig_dir / "rig.json"), "-o", str(web)]), 0)
                 self.assertEqual(main(["export", str(rig_dir / "rig.json"), "-o", str(web / "one.html"), "--single"]), 0)
-            rig = json.loads((rig_dir / "rig.json").read_text())
+            rig = json.loads((rig_dir / "rig.json").read_text(encoding="utf-8"))
             parts = {p["id"]: p for p in rig["parts"]}
             self.assertEqual(rig["poses"], ["idle", "wave"])
             self.assertEqual(parts["sleeve_R@idle"]["pose"], ["idle"])
@@ -589,7 +589,7 @@ class ArmPoses(unittest.TestCase):
             for p in rig["parts"]:
                 self.assertTrue((web / p["file"]).is_file())
             self.assertTrue((web / "ugokie.js").is_file())
-            page = (web / "one.html").read_text()
+            page = (web / "one.html").read_text(encoding="utf-8")
             self.assertIn("data:image/webp;base64,", page)
             self.assertNotIn("a<b", page)
 

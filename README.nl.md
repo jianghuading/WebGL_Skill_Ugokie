@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="Eén afbeelding wordt 44 lagen en daarna een personage dat vanzelf zwaait en buigt"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku zwaait in de schemering naast de golfvorm van haar stem"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Bekijk met geluid</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Scène starten</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Japanse lipsynchronisatie</a>
+</p>
 
 Ugokie (動き絵, ‘bewegend beeld’) maakt van één personage-illustratie een personage in **Live2D-stijl** voor websites en games. Een beeldmodel splitst de tekening in transparante lagen, Python herstelt en rigt ze, en een kleine WebGL2-engine brengt ze tot leven. Te gebruiken als skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code en andere AI-agents, of los.
 
 ## Functies
 
+- **Japanse lipsynchronisatie** · Kies voor elke zin een gebaar en een gezichtsuitdrukking. De kana bepalen de mondstand bij klinkers en de mond sluit tijdens pauzes in de opname.
 - **Beweegt vanzelf**: ademen, knipperen, zwierend haar en stof, en om de paar seconden een nieuwe actie.
 - **Kies het lagenmodel**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize of een PSD uit See-through.
 - **Getekende uitdrukkingen**: gesloten ogen, lachende ogen en de open mond kunnen in de stijl van het origineel worden getekend.
 - **Klaar voor games**: live in PixiJS, Phaser en Three.js; transparante spritesheets voor Godot en Unity.
 - **Attent**: rust buiten beeld en staat stil voor mensen die minder beweging willen.
+
+<details>
+<summary>Van één illustratie naar 44 lagen</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="Eén afbeelding wordt 44 lagen en daarna een personage dat vanzelf zwaait en buigt"></p>
+
+</details>
 
 ## Uitproberen
 
@@ -156,6 +172,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Gemaakt door <b>Suzatei</b> en <b>Claude</b>. Geïnspireerd door Live2D.</p>
+<p align="center">Gemaakt door <b>Suzatei</b>, <b>Claude</b> en <b>OpenAI Codex</b>. Geïnspireerd door Live2D.</p>
 
 <p align="center"><sub>Onafhankelijk project, niet verbonden aan of goedgekeurd door Live2D Inc. ‘Live2D’ is hun handelsmerk. Ugokie gebruikt een eigen formaat en leest of schrijft geen Cubism-bestanden (<code>.moc3</code>).</sub></p>

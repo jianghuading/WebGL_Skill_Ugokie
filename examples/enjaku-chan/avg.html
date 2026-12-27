@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Promise at Dusk · Enjaku</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="avg.css">
+</head>
+<body>
+<main>
+  <canvas aria-label="Enjaku"></canvas>
+  <header>
+    <div class="title"><span aria-hidden="true">✦</span> <span id="title">A Promise at Dusk</span> <small id="count"></small></div>
+    <nav aria-label="Playback controls">
+      <button id="camera" aria-pressed="false">Close-up</button>
+      <button id="audio">Audio</button>
+      <button id="auto" aria-pressed="false">Auto</button>
+      <button id="language" lang="ja">日本語</button>
+    </nav>
+  </header>
+  <div class="text" aria-live="polite">
+    <div class="name"><span id="name">Enjaku</span><span id="alias" lang="ja">エンジャク</span></div>
+    <div id="line">Loading…</div>
+    <div id="translation" lang="ja"></div>
+    <div class="controls">
+      <span id="source"></span>
+      <button id="prev" aria-label="Previous line">‹</button>
+      <button id="replay">Replay</button>
+      <button id="next">Next ▸</button>
+    </div>
+  </div>
+</main>
+<dialog aria-labelledby="voice-title">
+  <h2 id="voice-title"></h2>
+  <label class="music-control">
+    <span id="music-label"></span>
+    <input id="music" type="range" min="0" max="100" value="18">
+    <output id="level" for="music">18%</output>
+  </label>
+  <p id="voice-note"></p>
+  <div class="row voice-modes">
+    <button id="cast"></button>
+    <button id="silent"></button>
+    <button id="read"></button>
+  </div>
+  <hr>
+  <label for="file" id="file-label"></label>
+  <div class="row file-row">
+    <input id="file" type="file" accept="audio/*" hidden>
+    <button id="choose"></button><span id="filename"></span>
+  </div>
+  <label><span id="reading"></span><input id="kana" lang="ja"></label>
+  <p id="instructions"></p>
+  <div class="row"><button id="close"></button><button id="apply"></button></div>
+  <p role="alert" id="error"></p>
+</dialog>
+<script type="module" src="avg.js"></script>
+</body>
+</html>

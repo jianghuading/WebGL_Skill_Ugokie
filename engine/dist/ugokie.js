@@ -1,4 +1,4 @@
-/*! Ugokie by Suzatei and Claude | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/WebGL_Skill_Ugokie */
+/*! Ugokie by Suzatei, Claude and OpenAI Codex | AGPL-3.0-only, or a paid license for closed source | https://github.com/jianghuading/WebGL_Skill_Ugokie */
 /** rig.json を書く Python ツールと、このエンジンの間のデータ仕様。 */
 
 
@@ -6,9 +6,9 @@
 
 
 
-                                  
 
-                            
+
+
 
 
 /** ひとりでに動くものは、すべてこの秒数で繰り返す。継ぎ目のないループとして書き出せる。 */
@@ -20,65 +20,6 @@ const LOOP = 8;
 
 
 
-                       
-
-                                    
-
-                      
-
-                              
-
-                          
-
-                   
-
-                         
-
-                               
-
-                                  
-
-                                   
-
-
-                                     
-
-                                                     
-
-                      
-
-
-
-
-
-                       
-
-
-
-
-                  
-
-
-                            
-
-                   
-
-
-
-
-
-
-                                         
-
-                      
-
-                                     
-
-                    
-
-                                                
-
-                                     
 
 
 
@@ -87,17 +28,6 @@ const LOOP = 8;
 
 
 
-             
-
-                     
-
-
-
-
-
-                                             
-
-                       
 
 
 
@@ -106,22 +36,92 @@ const LOOP = 8;
 
 
 
-                     
 
-                           
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
 const NEUTRAL                   = Object.freeze({
   headX: 0, headY: 0, headZ: 0, bodyX: 0, bodyZ: 0, breath: 0,
   eyeL: 1, eyeR: 1, gazeX: 0, gazeY: 0, smileEyes: 0,
-  browY: 0, browAngle: 0, mouthOpen: 0, mouthForm: 0, armL: 0, armR: 0,
+  browY: 0, browAngle: 0, mouthOpen: 0, mouthForm: 0, mouthWidth: 0, armL: 0, armR: 0,
   forearm: 0, hand: 0, bow: 0, hop: 0, lift: 0,
 });
 
 const RANGES                                                            = Object.freeze({
   headX: [-30, 30], headY: [-30, 30], headZ: [-30, 30], bodyX: [-10, 10], bodyZ: [-10, 10],
-  breath: [0, 1], eyeL: [0, 1.15], eyeR: [0, 1.15], gazeX: [-1, 1], gazeY: [-1, 1],
+  breath: [0, 1], eyeL: [0, 1.15], eyeR: [0, 1.15], gazeX: [-1, 1], gazeY: [-1, 1], mouthWidth: [-1, 1],
   smileEyes: [0, 1], browY: [-1, 1], browAngle: [-1, 1], mouthOpen: [0, 1], mouthForm: [-1, 1],
   armL: [-1, 1], armR: [-1, 1], forearm: [-1, 1], hand: [-1, 1], bow: [0, 1], hop: [0, 1], lift: [0, 1],
 });
@@ -148,10 +148,11 @@ const approach = (from        , to        , rate        , dt        )         =>
 
 const EXPRESSIONS                                                = Object.freeze({
   neutral: {},
+  smile: { eyeL: 0.91, eyeR: 0.91, mouthForm: 0.82, browY: 0.2 },
   happy: { smileEyes: 1, eyeL: 0.05, eyeR: 0.05, mouthForm: 1, mouthOpen: 0.45, browY: 0.35 },
   surprised: { eyeL: 1.15, eyeR: 1.15, browY: 0.9, mouthOpen: 0.6, mouthForm: -0.7 },
   sad: { eyeL: 0.72, eyeR: 0.72, browAngle: -0.8, browY: 0.1, mouthForm: -0.8, headY: -7 },
-  angry: { eyeL: 0.8, eyeR: 0.8, browAngle: 0.9, browY: -0.5, mouthForm: -0.6 },
+  angry: { eyeL: 0.76, eyeR: 0.76, browAngle: 0.85, browY: -0.44, mouthForm: -0.88 },
   sleepy: { eyeL: 0.3, eyeR: 0.3, browY: -0.15, headZ: 7, headY: -6 },
   wink: { eyeL: 0, smileEyes: 1, mouthForm: 0.9, headZ: -6, browY: 0.2 },
 });
@@ -204,12 +205,12 @@ function idle(time        )                  {
 }
 
 
-                             
 
 
-                                      
 
-                                 
+
+
+
 
 
 
@@ -224,8 +225,37 @@ const laughing = hold(0, 2.7, 0.3, 0.5);
 const winking = hold(0, 2.3, 0.35, 0.55);
 const tilting = hold(0, 3, 0.55, 0.7);
 const holding = hold(0, 4.4, 0.6, 0.6);
+const speaking = hold(0, 3.4, 0.4, 0.55);
+const joyful = hold(0, 2.8, 0.36, 0.7);
+const protesting = hold(0, 3.2, 0.32, 0.55);
 
 const ACTIONS                         = {
+  talk: {
+    seconds: 3.4,
+    move: (t) => {
+      const w = speaking(t);
+      return { headX: 6 * w, headY: w * (2 - 6 * Math.max(0, beat(0.8, t, -0.3))),
+        headZ: -3 * w, bodyX: 1.3 * w, bodyZ: -0.7 * w };
+    },
+  },
+  delight: {
+    seconds: 2.8,
+    move: (t) => {
+      const w = joyful(t);
+      return { headZ: 8 * w, headX: -6 * w, headY: 5 * w, bodyZ: 1.7 * w,
+        hop: w * Math.max(0, beat(1.35, t, -0.15)) * Math.exp(-t * 0.85) };
+    },
+    face: { is: 'smile', amount: joyful },
+  },
+  protest: {
+    seconds: 3.2,
+    move: (t) => {
+      const w = protesting(t);
+      return { headX: w * (-12 + 14 * beat(1.12, t) * Math.exp(-1.4 * t)),
+        headY: w * (5 - 11 * Math.exp(-((t - 0.42) ** 2) / 0.03)), bodyZ: -1.6 * w, bodyX: -2.4 * w };
+    },
+    face: { is: 'angry', amount: protesting },
+  },
   wave: {
     pose: 'wave', seconds: 3.8,
     move: (t) => {
@@ -264,7 +294,7 @@ const ACTIONS                         = {
   },
 };
 
-/** 腕ポーズの切り替え時に全身をフェードする：合計秒数と、消えるまでの割合。 */
+/** 腕を動かす秒数。従来の全身フェード関数は外部プレーヤーとの互換用。 */
 const FADE = { seconds: 0.34, out: 0.45 };
 function fadeOpacity(t        )         {
   const q = t / FADE.seconds;
@@ -394,7 +424,7 @@ const TURN = deg(27);
 const NOD = deg(20);
 /** 頭の表面のふくらみ：中心の奥行き（頭の半径単位）と、減り方の速さ。 */
 const BULGE = 0.82;
-const FALLOFF = 1.15;
+const FALLOFF = 0.82;
 
 
 
@@ -444,20 +474,24 @@ function bodyPoint(rig     , pose      , x        , y        )       {
 }
 
 /** 平面の絵を、丸い頭に描かれているかのように回す。首の傾きと体の動きより前に行う。 */
-function turnHead(rig     , pose      , x        , y        , depth        )       {
+function turnHead(rig     , pose      , x        , y        , depth        , eye                  )       {
   const { center, radius } = rig.anchors.head;
   const [rx, ry] = radius;
   const u = (x - center[0]) / rx;
   const v = (y - center[1]) / ry;
-  const z = (BULGE * Math.exp(-FALLOFF * (u * u + v * v)) + depth) * rx;
+  // 眼窩の奥行きは目の中心に寄せる。白目、瞳、まつ毛を同じ面に載せ、奥の目のつぶれを防ぐ。
+  const anchor = eye && rig.anchors.eyes[eye];
+  const a = anchor ? lerp((anchor.center[0] - center[0]) / rx, u, 0.46) : u;
+  const b = anchor ? lerp((anchor.center[1] - center[1]) / ry, v, 0.65) : v;
+  const z = (BULGE * Math.exp(-FALLOFF * (a * a + b * b)) + depth) * rx;
   const dx = x - center[0], dy = y - center[1];
   return [center[0] + dx * pose.cosX + z * pose.sinX, center[1] + dy * pose.cosY - z * pose.sinY];
 }
 
 /** 首を中心に傾けたあと、1 つの固まりとして胴体に乗る。 */
-function carryHead(rig     , pose      , x        , y        )       {
+function carryHead(rig     , pose      , x        , y        , neckBase       )       {
   const { neck } = rig.anchors;
-  const base = bodyPoint(rig, pose, neck[0], neck[1]);
+  const base = neckBase ?? bodyPoint(rig, pose, neck[0], neck[1]);
   const c0 = Math.cos(pose.lean), s0 = Math.sin(pose.lean);
   const dx = x - neck[0], dy = y - neck[1];
   const rx = dx * pose.cosZ - dy * pose.sinZ;
@@ -481,7 +515,10 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
   const shutLine = lerp(cy + hh * (0.62 - 0.35 * arch), cy + hh * (0.1 + 0.45 * arch), p.smileEyes);
   // 目尻は上下のまぶたが合う所なのでほとんど動かず、上下のまつ毛がつながったままになる。
   const outer = part.swap ? ramp(0.25, 1.15, part.side === 'L' ? u : -u) : 0;
-  const lid = lerp(lerp(shutLine, openLine, open), openLine, outer * 0.5);
+  // 閉じ目の絵に切り替わる直前までに上下の縁を寄せる。
+  const gap = part.swap ? clamp((open - 0.2) / 0.8, 0, 1.15) : open;
+  const lid = lerp(lerp(shutLine, openLine, gap), openLine, outer * 0.35);
+  const lower = hh * (0.22 * p.smileEyes + 0.19 * (1 - gap)) * Math.max(0, 1 - 0.45 * arch);
   switch (part.role) {
     case 'lash_upper':
       return [x, y + (lid - openLine)];
@@ -489,17 +526,19 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
     case 'lash_smile':
       return [x, y - hh * 0.7 * open]; // まぶたと一緒に下りてくる
     case 'lash_lower':
-      return [x, y - hh * 0.22 * p.smileEyes * (1 - 0.4 * arch)];
+      return [x, y - lower];
     case 'eye_white': {
       // まぶたと下の縁の間にすべてを収める。瞳はこの形で切り抜かれる。
       const floor = cy + hh * 1.1;
-      if (y >= floor) return [x, y];
-      return [x, floor - ((floor - y) / Math.max(1, floor - openLine)) * (floor - lid)];
+      if (y >= floor) return [x, y - lower];
+      return [x, floor - lower - ((floor - y) / Math.max(1, floor - openLine)) * Math.max(0.5, floor - lower - lid)];
     }
     case 'iris':
       return [x + p.gazeX * hw * 0.34, y - p.gazeY * hh * 0.26];
     case 'highlight':
-      return [x + p.gazeX * hw * 0.26, y - p.gazeY * hh * 0.2];
+      // 光源は顔と回転しないので、ハイライトは瞳の動きに少し遅れる。
+      return [x + (p.gazeX * 0.26 - p.headX / 30 * 0.07) * hw,
+        y - (p.gazeY * 0.2 - p.headY / 30 * 0.06) * hh];
     default:
       return [x, y];
   }
@@ -508,12 +547,19 @@ function eyeLocal(rig     , part         , p        , x        , y        )     
 function mouthLocal(rig     , part         , p        , x        , y        )       {
   const { center, half } = rig.anchors.mouth;
   const u = clamp((x - center[0]) / Math.max(1, half[0]), -1.3, 1.3);
-  const curl = -p.mouthForm * half[0] * 0.22 * (u * u - 0.35);
+  const form = p.mouthForm;
+  const curl = -form * half[0] * (form < 0 ? 0.52 : 0.2) * (u * u - 0.35);
   if (part.role === 'mouth_line') return [center[0] + (x - center[0]) * (1 + 0.1 * p.mouthForm), y + curl];
   // 口の中は唇の線から下へ開く。
-  const top = part.rect[1];
-  const wide = 1 + 0.18 * p.mouthForm - 0.12 * p.mouthOpen;
-  return [center[0] + (x - center[0]) * wide, top + (y - top) * clamp(p.mouthOpen, 0, 1) + curl];
+  const open = clamp(p.mouthOpen, 0, 1);
+  const width = p.mouthWidth ?? 0;
+  const wide = (1 + 0.13 * form - 0.1 * open) * (1 + width * (width < 0 ? 0.55 : 0.25));
+  const top = lerp(center[1] - 0.14 * half[1], part.rect[1], Math.sqrt(open));
+  const round = Math.max(0, -width);
+  const v = (y - part.rect[1]) / part.rect[3];
+  const corners = lerp(0.18, 0.85, open) * (1 - 0.7 * round);
+  return [center[0] + (x - center[0]) * wide * (1 - round * 0.4 * (2 * v - 1) ** 2),
+    top + (y - part.rect[1]) * open + curl * corners];
 }
 
 /** 垂れたパーツのうち、あごより下の行は頭よりも肩に従う。 */
@@ -525,10 +571,16 @@ function hang(rig     , y        )         {
 const HANGING = new Set(['back_hair', 'hair_side']);
 
 function deformPoint(
-  rig     , part         , p        , pose      , chain                   , x0        , y0        ,
+  rig     , part         , p        , pose      , chain                   , x0        , y0        , neckBase       ,
+  fold = 0, handShift = 0,
 )       {
   let x = x0, y = y0;
   const [px, py, pw, ph] = part.rect;
+  if (handShift) {
+    // ひじは袖の中に残して、両手と持ち物を同じ高さだけ上下させる。
+    const distance = Math.abs(x - rig.anchors.neck[0]) / rig.anchors.head.radius[0];
+    y += handShift * (part.role === 'prop' ? 1 : 1 - ramp(0.36, 1.65, distance));
+  }
 
   if (part.role.startsWith('eye') || part.role === 'iris' || part.role === 'highlight' || part.role.startsWith('lash')) {
     [x, y] = eyeLocal(rig, part, p, x, y);
@@ -557,8 +609,14 @@ function deformPoint(
 
   if (isHeadPart(part)) {
     const depth = part.depth ?? DEPTH[part.role] ?? 0;
-    const turned = turnHead(rig, pose, x, y, depth);
-    const onHead = carryHead(rig, pose, turned[0], turned[1]);
+    if (part.role === 'face') {
+      const { head, chin } = rig.anchors;
+      y += ramp(head.center[1] + head.radius[1] * 0.4, chin[1], y) * head.radius[1] * 0.035 * p.mouthOpen;
+    }
+    const eye = part.role.startsWith('lash') || part.role === 'iris' || part.role === 'eye_white' ||
+      part.role === 'highlight' || part.role === 'brow';
+    const turned = turnHead(rig, pose, x, y, depth, eye ? part.side : undefined);
+    const onHead = carryHead(rig, pose, turned[0], turned[1], neckBase);
     if (!HANGING.has(part.role)) return onHead;
     const w = hang(rig, y0) * 0.6;
     if (w <= 0) return onHead;
@@ -584,8 +642,13 @@ function deformPoint(
       return [cx + (qx - cx) * c - (qy - cy) * n, cy + (qx - cx) * n + (qy - cy) * c];
     };
     const wrist = turn(x, y, wx, wy, p.hand * 0.2 * ramp(0.75, 1.15, s));
-    const elbow = turn(wrist[0], wrist[1], ex, ey, p.forearm * 0.17 * ramp(-0.25, 0.2, s));
-    return bodyPoint(rig, pose, elbow[0], elbow[1]);
+    const lift = (part.side === 'L' ? -1 : 1) * fold * 2.55;
+    const elbow = turn(wrist[0], wrist[1], ex, ey, lift + p.forearm * 0.17 * ramp(-0.25, 0.2, s));
+    const tuck = Math.sqrt(size) * fold;
+    // ひじが曲がると、手首は少し手前に出て短く見える。
+    const foreshorten = 1 - 0.18 * Math.sin(fold * Math.PI);
+    return bodyPoint(rig, pose, lerp(ex, elbow[0], foreshorten) + (part.side === 'L' ? -1 : 1) * tuck * 0.16,
+      lerp(ey, elbow[1], foreshorten) + tuck * 0.2);
   }
 
   if (part.role === 'arm') {
@@ -608,7 +671,7 @@ function deformPoint(
   const narrow = 1 - ramp(head.radius[0] * 0.5, head.radius[0] * 1.45, Math.abs(x - neck[0]));
   const w = inNeck * narrow;
   if (w <= 0) return onBody;
-  const withHead = carryHead(rig, pose, x + pose.sinX * head.radius[0] * 0.3, y);
+  const withHead = carryHead(rig, pose, x + pose.sinX * head.radius[0] * 0.3, y, neckBase);
   return [lerp(onBody[0], withHead[0], w), lerp(onBody[1], withHead[1], w)];
 }
 
@@ -648,7 +711,7 @@ out vec4 color;
 void main() {
   vec4 c = texture(u_tex, v_uv);           // 乗算済みアルファ
   c = mix(c, vec4(u_tint.rgb * c.a, c.a), u_tint.a);
-  float m = u_clip ? texture(u_mask, gl_FragCoord.xy / u_size).a : 1.0;
+  float m = u_clip ? texture(u_mask, gl_FragCoord.xy / u_size).r : 1.0;
   color = c * (u_opacity * m);
 }`;
 
@@ -662,6 +725,7 @@ const DEFAULT_MESH                                                     = {
   mouth_line: [10, 2], mouth_inside: [10, 6], brow: [8, 2], skirt: [14, 10], tail: [8, 20],
   cloth: [26, 34], forearm: [10, 22],
 };
+
 
 
 
@@ -697,6 +761,8 @@ class Renderer {
            hidden = new Set        ();
   /** 現在の腕ポーズ。他のポーズのパーツは描かない。 */
   pose = '';
+  /** 腕の移動中は 0 が待機、1 が指定ポーズ。 */
+  armProgress = 1;
   /** 全身の不透明度。 */
   opacity = 1;
   /** ページのレイアウトではなく、このピクセルサイズで描く。 */
@@ -812,7 +878,7 @@ class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { part, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
+    return { part, opacity: 1, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
   }
 
   /** リグ上のキャンバスピクセル → ページの CSS ピクセル、およびその逆。 */
@@ -846,7 +912,8 @@ class Renderer {
       mask = { texture: gl.createTexture() , frame: gl.createFramebuffer()  };
       this.masks.set(id, mask);
       gl.bindTexture(gl.TEXTURE_2D, mask.texture);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, this.maskW, this.maskH);
+      // 切り抜きにはアルファだけあればよい。白で描いた乗算済みの赤成分を使う。
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, this.maskW, this.maskH);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -858,19 +925,17 @@ class Renderer {
 
           draw(mesh      , opacity        , clip         , tint                    = [0, 0, 0, 0], dx = 0, dy = 0)       {
     const gl = this.gl;
-    gl.useProgram(this.main);
     const [sx, sy, ox, oy] = this.viewVec;
     gl.uniform4f(this.at(this.main, 'u_view'), sx, sy, ox + dx * sx, oy + dy * sy);
-    gl.uniform2f(this.at(this.main, 'u_size'), this.canvas.width, this.canvas.height);
     gl.uniform1f(this.at(this.main, 'u_opacity'), opacity);
     gl.uniform4f(this.at(this.main, 'u_tint'), tint[0], tint[1], tint[2], tint[3]);
-    gl.uniform1i(this.at(this.main, 'u_tex'), 0);
-    gl.uniform1i(this.at(this.main, 'u_mask'), 1);
     const mask = clip ? this.masks.get(clip) : undefined;
     gl.uniform1i(this.at(this.main, 'u_clip'), mask ? 1 : 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, mask ? mask.texture : null);
-    gl.activeTexture(gl.TEXTURE0);
+    if (mask) {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, mask.texture);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     gl.bindTexture(gl.TEXTURE_2D, mesh.texture);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
@@ -880,17 +945,54 @@ class Renderer {
     const gl = this.gl, rig = this.rig;
     this.resize(view);
     const pose = makePose(params);
+    const neckBase = bodyPoint(rig, pose, ...rig.anchors.neck);
+    const home = rig.poses?.[0] ?? '';
+    const wave = this.pose === 'wave';
+    const progress = smooth(this.armProgress);
+    const activePose = this.armProgress < (wave ? 0.12 : 0.5) ? home : this.pose;
+    const fold = wave ? 1 - progress : 0;
+    let shift = 0;
+    if (this.pose === 'hold' && this.armProgress < 1) {
+      const rest = this.byId.get('hands@' + home)?.part.rect, hold = this.byId.get('hands@hold')?.part.rect;
+      if (rest && hold) {
+        const rise = rest[1] + rest[3] * 0.5 - hold[1] - hold[3] * 0.5;
+        shift = rise * ((activePose === home ? 0 : 1) - progress);
+      }
+    }
 
-    const active = this.meshes.filter((m) => !m.part.pose || m.part.pose.includes(this.pose));
-    for (const mesh of active) {
+    // 表示中のパーツが使うマスクだけを作る。非表示のパーツもマスクや影には必要になる。
+    const shown         = [], bangs         = [];
+    const needed = new Set        ();
+    let face                  ;
+    for (const mesh of this.meshes) {
+      const part = mesh.part;
+      if (this.hidden.has(part.id) || (part.pose && !part.pose.includes(activePose))) continue;
+      mesh.opacity = liveOpacity(part, params);
+      if (part.role === 'prop' && part.pose) mesh.opacity *= ramp(0.5, 0.88, this.armProgress);
+      if (part.role === 'hair_front') bangs.push(mesh);
+      if (part.role === 'face' && !face) face = mesh;
+      if (part.clip && mesh.opacity > 0) needed.add(part.clip);
+      // 腕を下ろす区間では、ひじの切り口を袖の奥に隠す。
+      const cuff = fold > 0.5 && part.role === 'forearm'
+        ? shown.findIndex((m) => m.part.side === part.side && m.part.id.startsWith('sleeve_')) : -1;
+      if (cuff < 0) shown.push(mesh);
+      else shown.splice(cuff, 0, mesh);
+    }
+    if (face && bangs.length) needed.add(face.part.id);
+    const update = (mesh      ) => {
       const chain = mesh.part.chain ? chains.get(mesh.part.chain) : undefined;
+      const move = shift && (mesh.part.id.startsWith('hands') || mesh.part.role === 'prop') ? shift : 0;
       for (let i = 0; i < mesh.rest.length; i += 2) {
-        const at = deformPoint(rig, mesh.part, params, pose, chain, mesh.rest[i], mesh.rest[i + 1]);
+        const at = deformPoint(rig, mesh.part, params, pose, chain, mesh.rest[i], mesh.rest[i + 1], neckBase, fold, move);
         mesh.live[i] = at[0];
         mesh.live[i + 1] = at[1];
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positions);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.live);
+    };
+    for (const mesh of shown) {
+      if (needed.has(mesh.part.id)) continue;
+      if (mesh.opacity > 0 || this.wireframe || mesh.part.role === 'hair_front') update(mesh);
     }
 
     // マスクはステンシルではなくテクスチャなので、切り抜いた縁もなめらかなまま。
@@ -902,41 +1004,41 @@ class Renderer {
     }
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
-    const face = this.meshes.find((m) => m.part.role === 'face');
-    const needed = new Set(rig.parts.flatMap((p) => (p.clip ? [p.clip] : [])));
-    if (face) needed.add(face.part.id);
+    gl.useProgram(this.main);
+    gl.uniform2f(this.at(this.main, 'u_size'), this.canvas.width, this.canvas.height);
+    gl.uniform1i(this.at(this.main, 'u_tex'), 0);
+    gl.uniform1i(this.at(this.main, 'u_mask'), 1);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
     for (const id of needed) {
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.activeTexture(gl.TEXTURE0);
+      const mesh = this.byId.get(id) ;
+      update(mesh);
       const target = this.mask(id);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.frame);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      this.draw(this.byId.get(id) , 1);
+      this.draw(mesh, 1, undefined, [1, 1, 1, 1]);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    const shown = active.filter((m) => !this.hidden.has(m.part.id));
-    const bangs = shown.filter((m) => m.part.role === 'hair_front');
-    const lastBangs = bangs.length ? shown.lastIndexOf(bangs[bangs.length - 1]) : -1;
+    const lastBangs = bangs[bangs.length - 1];
     const r = rig.anchors.head.radius;
-    shown.forEach((mesh, index) => {
-      const opacity = liveOpacity(mesh.part, params);
-      if (opacity > 0.003) this.draw(mesh, opacity, mesh.part.clip);
+    for (const mesh of shown) {
+      if (mesh.opacity > 0.003) this.draw(mesh, mesh.opacity, mesh.part.clip);
       if (mesh === face) {
         // 前髪が肌に柔らかい影を落とす。頭が回ると影もずれる。
         for (const hair of bangs) {
           this.draw(hair, 0.2, face.part.id, [0.8, 0.36, 0.3, 1], -pose.sinX * r[0] * 0.08, r[1] * (0.055 - pose.sinY * 0.05));
         }
       }
-      if (index === lastBangs) {
+      if (mesh === lastBangs) {
         for (const under of shown) {
           const through = under.part.showThrough ?? 0;
-          if (through > 0) this.draw(under, through * liveOpacity(under.part, params), under.part.clip);
+          if (through > 0 && under.opacity > 0) this.draw(under, through * under.opacity, under.part.clip);
         }
       }
-    });
+    }
 
     if (this.opacity < 1) {
       // 完成した絵全体を薄くする。パーツごとに薄くすると、下のレイヤーが透けてしまう。
@@ -969,9 +1071,11 @@ class Renderer {
 
 
 const KEYS = Object.keys(NEUTRAL)                    ;
+const FACE_KEYS = new Set              (['mouthOpen', 'mouthWidth', 'mouthForm', 'browY', 'browAngle',
+  'eyeL', 'eyeR', 'smileEyes', 'gazeX', 'gazeY']);
 /** 各グループが落ち着く速さ（毎秒）。目が先、頭が続き、体が遅れる。 */
 const RATE                                        = {
-  gazeX: 18, gazeY: 18, eyeL: 28, eyeR: 28, mouthOpen: 26, headX: 8, headY: 8, headZ: 7,
+  gazeX: 18, gazeY: 18, eyeL: 28, eyeR: 28, mouthOpen: 30, mouthWidth: 24, headX: 8, headY: 8, headZ: 7,
   bodyX: 4, bodyZ: 4, armL: 5, armR: 5, forearm: 45, hand: 45, hop: 30, bow: 7, breath: 20,
 };
 
@@ -1007,6 +1111,10 @@ class Puppet {
   /** 動作の開始時に呼ばれる。終わると null で呼ばれる。 */
   onAction                                             ;
   expression             = 'neutral';
+  /** 台本が表情を指定する場合は false。まばたきと口パクは独立して動く。 */
+  actionFaces = true;
+  /** 音声の休止も含めて口形を指定する。null で通常の表情と音量入力に戻る。 */
+  speech                                                  = null;
   autoBlink = true;
   physics = true;
            view       = { zoom: 1, panX: 0, panY: 0 };
@@ -1027,7 +1135,6 @@ class Puppet {
           playing                                     = null;
           lastAction = '';
           wait = 1.5;
-          fade                                   = null;
   /** pose() の中では true。まばたきが時計に従うので、同じ呼び出しは必ず同じ絵になる。 */
           scripted = false;
           frame = 0;
@@ -1109,44 +1216,59 @@ class Puppet {
           direct(dt        )       {
     const action                = this.playing && ACTIONS[this.playing.name];
     const pose = this.mode === 'manual' ? this.armPose : action?.pose ?? this.home;
-    if (!this.fade && pose !== this.renderer.pose) this.fade = { to: pose, t: 0 };
-    if (this.fade) {
-      this.fade.t += dt;
-      // 腕は、何も見えない瞬間に入れ替える。
-      if (this.fade.t >= FADE.seconds * FADE.out) this.renderer.pose = this.fade.to;
-      this.renderer.opacity = fadeOpacity(this.fade.t);
-      if (this.fade.t >= FADE.seconds) this.fade = null;
+    // 別の動作が割り込んだら、現在の角度から戻す。全身の不透明度には触れない。
+    const arm = this.renderer;
+    let amount = dt / FADE.seconds;
+    if (arm.pose !== pose && arm.pose !== this.home) {
+      const back = Math.min(arm.armProgress, amount);
+      arm.armProgress -= back;
+      amount -= back;
+      if (arm.armProgress === 0) arm.pose = this.home;
     }
+    if (arm.pose === this.home) {
+      arm.pose = pose;
+      arm.armProgress = pose === this.home ? 1 : 0;
+    }
+    if (arm.pose === pose) arm.armProgress = Math.min(1, arm.armProgress + amount);
     if (this.mode === 'manual') return;
     if (this.playing) {
-      if (this.renderer.pose === pose) this.playing.t += dt;
+      if (arm.pose === pose && arm.armProgress === 1) this.playing.t += dt;
       if (this.playing.t >= action .seconds) this.stopAction();
     } else if (this.autoAction && (this.wait -= dt) <= 0) this.next();
   }
 
           target(dt        )         {
     const out         = { ...NEUTRAL };
-    const add = (values                 , amount = 1) => {
-      for (const key of KEYS) if (values[key] !== undefined) out[key] += values[key]  * amount;
+    const add = (values                 , bodyOnly = false) => {
+      for (const key of KEYS) {
+        if (values[key] === undefined || (bodyOnly && FACE_KEYS.has(key))) continue;
+        out[key] += values[key] ;
+      }
     };
     // 表情は絶対値で書かれているので、平常時との差を足す。
     const wear = (name            , amount        ) => {
       const face = EXPRESSIONS[name];
       for (const key of KEYS) if (face[key] !== undefined) out[key] += (face[key]  - NEUTRAL[key]) * amount;
     };
-    let shut = 0;
+    let faceWeight = 0;
     if (this.mode === 'manual') Object.assign(out, this.manual);
     else {
       add(idle(this.clock));
       const action = this.playing && ACTIONS[this.playing.name];
       if (action) {
-        add(action.move(this.playing .t));
-        shut = action.face?.amount(this.playing .t) ?? 0;
-        if (action.face) wear(action.face.is, shut);
+        add(action.move(this.playing .t), !this.actionFaces);
+        if (this.actionFaces && action.face) {
+          faceWeight = action.face.amount(this.playing .t);
+          wear(action.face.is, faceWeight);
+        }
       }
     }
-    if (shut < 0.01) wear(this.expression, 1);
+    wear(this.expression, 1 - faceWeight);
     out.mouthOpen = Math.max(out.mouthOpen, this.voice);
+    if (this.speech) {
+      out.mouthOpen = this.speech.mouthOpen;
+      out.mouthWidth = this.speech.mouthWidth;
+    }
     const lids = this.scripted ? blinkAt(this.clock) : this.autoBlink && this.mode !== 'manual' ? this.blink.update(dt) : 1;
     out.eyeL *= lids;
     out.eyeR *= lids;
@@ -1163,6 +1285,7 @@ class Puppet {
 
   /** 描かずに進める。 */
   tick(dt        )       {
+    if (!Number.isFinite(dt) || dt < 0) return;
     this.clock += dt;
     this.direct(dt);
     this.follow(dt);
@@ -1205,22 +1328,41 @@ class Puppet {
 
   /** 動作をある瞬間で止め、揺れも落ち着かせる。静止画、テスト、スプライトシート用。resume() で解除。 */
   pose(name               , seconds = 0, idleTime = 0)       {
+    if (!Number.isFinite(seconds) || !Number.isFinite(idleTime)) throw new RangeError('Invalid pose time');
     const action = name ? ACTIONS[name] : null;
-    this.fade = null;
+    this.renderer.armProgress = 1;
     this.scripted = true;
     this.renderer.opacity = 1;
     this.renderer.pose = action?.pose ?? this.home;
     this.wait = Infinity;
     this.playing = name ? { name, t: 0 } : null;
     this.clock = idleTime - 2;
-    for (const chain of this.chains.values()) { chain.reset(); chain.seek(this.clock); }
+    for (const chain of this.chains.values()) chain.seek(this.clock);
     this.settle();
-    const steps = Math.round((2 + seconds) * 60);
-    for (let i = 0; i < steps; i++) {
+    this.drawSteps(0, Math.round((2 + seconds) * 60));
+  }
+
+          drawSteps(start        , end        )       {
+    for (let i = start; i < end; i++) {
       if (this.playing) this.playing.t = Math.max(0, (i + 1) / 60 - 2);
       this.advance(1 / 60);
     }
     this.draw();
+  }
+
+  /** 動作は前のコマから続けて計算する。待機はループの継ぎ目を保つために毎回同じ長さだけ助走する。 */
+  *poseFrames(name               , count        , fps        )                    {
+    if (!Number.isSafeInteger(count) || count < 0 || !Number.isFinite(fps) || fps <= 0) {
+      throw new RangeError('Invalid frame count or fps');
+    }
+    let step = 0;
+    for (let i = 0; i < count; i++) {
+      const end = Math.round((2 + i / fps) * 60);
+      if (!name || i === 0) this.pose(name, 0, i / fps);
+      else this.drawSteps(step, end);
+      step = end;
+      yield i;
+    }
   }
 
   /** 開始する。または stop() や pose() のあと再開する。 */
@@ -1290,6 +1432,108 @@ class MicMeter {
   }
 }
 
+/** 読み仮名から口形を作る。時刻は音声の先頭からの秒数。 */
+
+
+
+
+
+
+const LIPS                                  = {
+  a: [0.8, 0], i: [0.26, 0.78], u: [0.33, -0.84], e: [0.5, 0.44], o: [0.62, -0.68], rest: [0, 0],
+};
+const KANA                        = {};
+for (const [key, chars] of Object.entries({
+  a: 'あかがさざただなはばぱまやらわぁゃゎ', i: 'いきぎしじちぢにひびぴみりゐぃ',
+  u: 'うくぐすずつづぬふぶぷむゆるゔぅゅ', e: 'えけげせぜてでねへべぺめれゑぇ',
+  o: 'おこごそぞとどのほぼぽもよろをぉょ',
+})) for (const c of chars) KANA[c] = key         ;
+
+
+
+function morae(reading        )         {
+  const units         = [];
+  for (const letter of reading.trim().replaceAll('…', '。').normalize('NFKC')) {
+    const c = /[ァ-ヶ]/.test(letter) ? String.fromCharCode(letter.charCodeAt(0) - 96) : letter;
+    const prev = units[units.length - 1];
+    if (c === 'ー' && prev) { prev.length += 0.9; continue; }
+    if (/[ぁぃぅぇぉゃゅょゎ]/.test(c) && prev && prev.vowel !== 'rest') {
+      prev.vowel = KANA[c];
+      continue;
+    }
+    if (KANA[c]) units.push({ vowel: KANA[c], length: 1, seal: /[まみむめもばびぶべぼぱぴぷぺぽ]/.test(c) });
+    else if (/[んっ]/.test(c)) units.push({ vowel: 'rest', length: 0.78, seal: false });
+    else if (/[、,。.!?…\s]/.test(c)) {
+      if (c.trim() || prev?.vowel !== 'rest') units.push({ vowel: 'rest', length: /[。.!?…]/.test(c) ? 2.1 : 1.25, seal: false });
+    } else if (!/[「」『』・〜~]/.test(c)) throw new Error('Use kana for the reading: ' + c);
+  }
+  return units;
+}
+
+/** 読みだけなら拍の長さ、音声があれば発声中の時間で母音を配分する。 */
+function japaneseSpeech(reading        , seconds         , pcm               )           {
+  const units = morae(reading);
+  const total = units.reduce((sum, u) => sum + u.length, 0);
+  const duration = seconds ?? total * 0.155;
+  if (!units.length) return [];
+  if (!Number.isFinite(duration) || duration <= 0) throw new RangeError('Invalid speech duration');
+  if (pcm?.length) return voicedCues(units, duration, pcm);
+  let time = 0;
+  return units.map(({ vowel, length, seal }) => {
+    const start = time;
+    time += duration * length / total;
+    const [mouthOpen, mouthWidth] = LIPS[vowel];
+    return { start: start + (seal ? (time - start) * 0.23 : 0), end: time, vowel, mouthOpen, mouthWidth };
+  });
+}
+
+/** 20 ms ごとの実効値で無音を閉じる。音素の強制アラインメントではない。 */
+function voicedCues(units        , duration        , pcm              )           {
+  const frames = Math.min(pcm.length, Math.ceil(duration * 50));
+  const levels = new Float32Array(frames);
+  let peak = 0;
+  for (let i = 0; i < frames; i++) {
+    const a = Math.floor(i * pcm.length / frames), b = Math.floor((i + 1) * pcm.length / frames);
+    let sum = 0;
+    for (let j = a; j < b; j++) sum += pcm[j] * pcm[j];
+    levels[i] = Math.sqrt(sum / (b - a));
+    peak = Math.max(peak, levels[i]);
+  }
+  const gate = Math.max(0.001, peak * 0.045);
+  const voiced = levels.reduce((count, v) => count + Number(v > gate), 0);
+  const sounds = units.filter((u) => u.vowel !== 'rest');
+  const total = sounds.reduce((sum, u) => sum + u.length, 0);
+  let index = 0, t = 0;
+  const cues           = [];
+  for (let i = 0; i < frames; i++) {
+    if (levels[i] <= gate) continue;
+    while (index + 1 < sounds.length && t >= sounds[index].length) t -= sounds[index++].length;
+    const unit = sounds[index];
+    const vowel = unit?.vowel ?? 'a';
+    const [open, width] = LIPS[vowel];
+    const energy = smooth(levels[i] / peak * 2.6);
+    const mouthOpen = (unit?.seal && t < 0.15 ? 0 : open) * (0.48 + 0.52 * energy);
+    cues.push({ start: i * duration / frames, end: (i + 1) * duration / frames, vowel, mouthOpen, mouthWidth: width });
+    t += total / voiced;
+  }
+  return cues;
+}
+
+/** 空白は閉口。Puppet 側でも時間に依存しない平滑化を行う。 */
+function speechAt(track                   , seconds        )        {
+  let low = 0, high = track.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (seconds >= track[mid].end) low = mid + 1;
+    else high = mid;
+  }
+  const cue = track[low];
+  if (!cue || !(seconds >= cue.start)) return { mouthOpen: 0, mouthWidth: 0 };
+  const phase = clamp((seconds - cue.start) / (cue.end - cue.start), 0, 1);
+  const envelope = cue.end - cue.start > 0.06 ? lerp(0.66, 1, Math.sin(phase * Math.PI)) : 1;
+  return { mouthOpen: cue.mouthOpen * envelope, mouthWidth: cue.mouthWidth };
+}
+
 /** キャラクターを直接動かせないゲームエンジン用に、あらかじめ描いたフレーム。 */
 
 
@@ -1302,39 +1546,63 @@ function clips(puppet        )         {
 
 /** フレームの大きさ、枚数、並べ方。テストできるよう描画から分けてある。 */
 function layout(clip      , canvas                  , height        , fps        , limit = 8192) {
+  if (![clip.seconds, ...canvas, height, fps, limit].every((n) => Number.isFinite(n) && n > 0)) {
+    throw new Error('Duration, dimensions and fps must be positive finite numbers');
+  }
   const count = Math.round(clip.seconds * fps);
   const h = Math.round(height), w = Math.round((height * canvas[0]) / canvas[1]);
+  const maxCols = Math.floor(limit / w), maxRows = Math.floor(limit / h);
+  if (!Number.isSafeInteger(count) || w < 1 || h < 1 || count < 1 || count > maxCols * maxRows) {
+    throw new Error(`${count} frames of ${w}x${h} do not fit in ${limit}x${limit}, use a smaller height or fps`);
+  }
   // 正方形に近づける。多くのスマートフォンは 1 辺 4096 ピクセルまで。
-  const cols = Math.min(count, Math.max(1, Math.floor(limit / w)), Math.ceil(Math.sqrt((count * h) / w)));
+  const minCols = Math.ceil(count / maxRows);
+  const cols = Math.min(count, maxCols, Math.max(minCols, Math.ceil(Math.sqrt((count * h) / w))));
   const rows = Math.ceil(count / cols);
-  if (w < 1 || rows * h > limit) throw new Error(`${count} frames of ${w}x${h} do not fit in ${limit}x${limit}; use a smaller height or fps`);
   return { count, w, h, cols, rows };
 }
 
+
+
+
+
+
+
+
 /** 透明なシート 1 枚とフレーム一覧（Phaser と PixiJS が読む JSON 配列形式）。 */
-async function renderSheet(puppet        , clip      , options                                 )                                         {
-  const { height, fps } = options;
+async function renderSheet(puppet        , clip      , options              ) {
+  const { height, fps, signal, onProgress } = options;
+  signal?.throwIfAborted();
   const { count, w, h, cols, rows } = layout(clip, puppet.rig.canvas, height, fps);
   const sheet = document.createElement('canvas');
   sheet.width = cols * w;
   sheet.height = rows * h;
-  const pen = sheet.getContext('2d') ;
+  const pen = sheet.getContext('2d');
+  if (!pen) throw new Error('Cannot create the sheet canvas');
   pen.imageSmoothingQuality = 'high';
   // 2 倍の大きさで描いて縮小し、細い線画をなめらかに保つ。
-  puppet.renderer.fixed = [w * 2, h * 2];
+  const previous = puppet.renderer.fixed;
   const frames           = [];
-  for (let i = 0; i < count; i++) {
-    if (clip.name === 'idle') puppet.pose(null, 0, i / fps);
-    else puppet.pose(clip.name, i / fps);
-    const x = (i % cols) * w, y = Math.floor(i / cols) * h;
-    pen.drawImage(puppet.renderer.canvas, x, y, w, h);
-    frames.push({ filename: `${clip.name}_${String(i).padStart(3, '0')}`, frame: { x, y, w, h },
-      rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w, h }, duration: Math.round(1000 / fps) });
-    if (i % 8 === 7) await new Promise((done) => setTimeout(done));
+  try {
+    puppet.renderer.fixed = [w * 2, h * 2];
+    const action = clip.name === 'idle' ? null : clip.name;
+    for (const i of puppet.poseFrames(action, count, fps)) {
+      const x = (i % cols) * w, y = Math.floor(i / cols) * h;
+      pen.drawImage(puppet.renderer.canvas, x, y, w, h);
+      frames.push({ filename: `${clip.name}_${String(i).padStart(3, '0')}`, frame: { x, y, w, h },
+        rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w, h }, sourceSize: { w, h }, duration: Math.round(1000 / fps) });
+      onProgress?.(i + 1, count);
+      if (i % 8 === 7) await new Promise((done) => setTimeout(done));
+      signal?.throwIfAborted();
+    }
+    const image = await new Promise      ((done, fail) => sheet.toBlob((b) => (b ? done(b) : fail(new Error('The browser could not write the sheet'))), 'image/png'));
+    signal?.throwIfAborted();
+    const data = { frames, meta: { image: `${puppet.rig.name}-${clip.name}.png`, size: { w: sheet.width, h: sheet.height }, scale: '1', fps, loop: clip.loop, columns: cols, rows } };
+    return { image, data };
+  } finally {
+    puppet.renderer.fixed = previous;
+    sheet.width = 0;
   }
-  const image = await new Promise      ((done, fail) => sheet.toBlob((b) => (b ? done(b) : fail(new Error('The browser could not write the sheet'))), 'image/png'));
-  const data = { frames, meta: { image: `${puppet.rig.name}-${clip.name}.png`, size: { w: sheet.width, h: sheet.height }, scale: '1', fps, loop: clip.loop, columns: cols, rows } };
-  return { image, data };
 }
 
 /**
@@ -1425,4 +1693,4 @@ class UgokieCharacterElement extends Base {
 
 if (globalThis.customElements && !customElements.get('ugokie-character')) customElements.define('ugokie-character', UgokieCharacterElement);
 
-export { LOOP, NEUTRAL, RANGES, clamp, lerp, smooth, ramp, deg, approach, EXPRESSIONS, Blink, blinkAt, idle, ACTIONS, FADE, fadeOpacity, Chain, makePose, isHeadPart, bodyPoint, turnHead, carryHead, headRoll, deformPoint, liveOpacity, gridIndices, Renderer, checkRig, retry, Puppet, MicMeter, clips, layout, renderSheet, UgokieCharacterElement };
+export { LOOP, NEUTRAL, RANGES, clamp, lerp, smooth, ramp, deg, approach, EXPRESSIONS, Blink, blinkAt, idle, ACTIONS, FADE, fadeOpacity, Chain, makePose, isHeadPart, bodyPoint, turnHead, carryHead, headRoll, deformPoint, liveOpacity, gridIndices, Renderer, checkRig, retry, Puppet, MicMeter, japaneseSpeech, speechAt, clips, layout, renderSheet, UgokieCharacterElement };

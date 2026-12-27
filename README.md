@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">One illustration in, a character that moves by itself out.</p>
+<p align="center">Turn one illustration into a character that moves, speaks and reacts.</p>
 
 <p align="center">
   <a href="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/jianghuading/WebGL_Skill_Ugokie/actions/workflows/tests.yml/badge.svg"></a>
@@ -30,17 +30,33 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" width="900" alt="One picture becomes 44 layers, and then a character that waves and bows by herself"></p>
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku waves and speaks at dusk, with a waveform from her Japanese voice track"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><b>Watch with sound</b> (MP4 · 26 s)</a> &nbsp;·&nbsp;
+  <a href="examples/enjaku-chan/README.md">Run the scene</a> &nbsp;·&nbsp;
+  <a href="docs/formats.md#japanese-dialogue">Japanese lip sync</a>
+</p>
 
 Ugokie (動き絵, “moving picture”) turns a single character illustration into a **Live2D-style** character for websites and games. An image model splits the art into transparent layers, Python repairs and rigs them, and a small WebGL2 engine brings them to life. Use it as a skill in Codex, Gemini CLI, Antigravity, OpenCode, Claude Code and other AI agents, or on its own.
 
 ## Features
 
-- **Moves by itself**: breathing, blinking, swinging hair and cloth, and a new action every few seconds.
-- **Choose the layer model**: Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, or a PSD from See-through.
-- **Drawn expressions**: closed eyes, smiling eyes and the open mouth can be drawn in the art’s own style.
-- **Ready for games**: live in PixiJS, Phaser and Three.js; transparent sprite sheets for Godot and Unity.
-- **Considerate**: sleeps off screen, and stands still for people who prefer reduced motion.
+- **Japanese lip sync** · Give each line its own gesture and expression. Kana shape the vowels, and the recording tells the mouth when to close.
+- **Motion** · The character breathes and blinks, hair and fabric sway, and the face stays visible when the arms change poses.
+- **Layer models** · Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, or a PSD from See-through.
+- **Expressions** · Draw closed eyes, smiling eyes and an open mouth in the style of your illustration.
+- **Game engines** · Animate in PixiJS, Phaser or Three.js. Export transparent sprite sheets for Godot and Unity.
+- **Web component** · Animation pauses off screen and respects the visitor’s reduced motion setting.
+
+<details>
+<summary>From one illustration to 44 layers</summary>
+
+<p align="center"><img src="docs/hero.webp" width="900" alt="One picture becomes 44 layers, and then a character that waves and bows by herself"></p>
+
+</details>
 
 ## Try it
 
@@ -54,6 +70,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Then open <http://127.0.0.1:8765/studio/>
+
+Open [A Promise at Dusk](http://127.0.0.1:8765/examples/enjaku-chan/avg.html) and select **Auto** to hear all seven lines. Choose **Close-up** to watch Enjaku’s eyes and lips, or **日本語** to hide the English translation. The music softens when she speaks.
+
+To make a single offline HTML file, run `node examples/enjaku-chan/build-avg.mjs` and open `out/enjaku-avg.html`. See the [scene guide](examples/enjaku-chan) for controls and audio credits.
 
 ## Install as an agent skill
 
@@ -156,6 +176,6 @@ claude mcp add enjakuai --scope user -e ENJAKUAI_MODEL_KEY=sk-... -- enjakuai-mc
 
 </details>
 
-<p align="center">Made by <b>Suzatei</b> and <b>Claude</b>. Inspired by Live2D.</p>
+<p align="center">Made by <b>Suzatei</b>, <b>Claude</b>, and <b>OpenAI Codex</b>. Inspired by Live2D.</p>
 
 <p align="center"><sub>Independent project, not affiliated with or endorsed by Live2D Inc. “Live2D” is their trademark. Ugokie uses its own format and does not read or write Cubism <code>.moc3</code> files.</sub></p>

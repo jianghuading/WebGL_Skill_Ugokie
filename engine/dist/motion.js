@@ -6,10 +6,11 @@ import { ramp, smooth } from './math.js';
 
 export const EXPRESSIONS                                                = Object.freeze({
   neutral: {},
+  smile: { eyeL: 0.91, eyeR: 0.91, mouthForm: 0.82, browY: 0.2 },
   happy: { smileEyes: 1, eyeL: 0.05, eyeR: 0.05, mouthForm: 1, mouthOpen: 0.45, browY: 0.35 },
   surprised: { eyeL: 1.15, eyeR: 1.15, browY: 0.9, mouthOpen: 0.6, mouthForm: -0.7 },
   sad: { eyeL: 0.72, eyeR: 0.72, browAngle: -0.8, browY: 0.1, mouthForm: -0.8, headY: -7 },
-  angry: { eyeL: 0.8, eyeR: 0.8, browAngle: 0.9, browY: -0.5, mouthForm: -0.6 },
+  angry: { eyeL: 0.76, eyeR: 0.76, browAngle: 0.85, browY: -0.44, mouthForm: -0.88 },
   sleepy: { eyeL: 0.3, eyeR: 0.3, browY: -0.15, headZ: 7, headY: -6 },
   wink: { eyeL: 0, smileEyes: 1, mouthForm: 0.9, headZ: -6, browY: 0.2 },
 });
@@ -62,12 +63,12 @@ export function idle(time        )                  {
 }
 
 
-                             
 
 
-                                      
 
-                                 
+
+
+
 
 
 
@@ -82,8 +83,37 @@ const laughing = hold(0, 2.7, 0.3, 0.5);
 const winking = hold(0, 2.3, 0.35, 0.55);
 const tilting = hold(0, 3, 0.55, 0.7);
 const holding = hold(0, 4.4, 0.6, 0.6);
+const speaking = hold(0, 3.4, 0.4, 0.55);
+const joyful = hold(0, 2.8, 0.36, 0.7);
+const protesting = hold(0, 3.2, 0.32, 0.55);
 
 export const ACTIONS                         = {
+  talk: {
+    seconds: 3.4,
+    move: (t) => {
+      const w = speaking(t);
+      return { headX: 6 * w, headY: w * (2 - 6 * Math.max(0, beat(0.8, t, -0.3))),
+        headZ: -3 * w, bodyX: 1.3 * w, bodyZ: -0.7 * w };
+    },
+  },
+  delight: {
+    seconds: 2.8,
+    move: (t) => {
+      const w = joyful(t);
+      return { headZ: 8 * w, headX: -6 * w, headY: 5 * w, bodyZ: 1.7 * w,
+        hop: w * Math.max(0, beat(1.35, t, -0.15)) * Math.exp(-t * 0.85) };
+    },
+    face: { is: 'smile', amount: joyful },
+  },
+  protest: {
+    seconds: 3.2,
+    move: (t) => {
+      const w = protesting(t);
+      return { headX: w * (-12 + 14 * beat(1.12, t) * Math.exp(-1.4 * t)),
+        headY: w * (5 - 11 * Math.exp(-((t - 0.42) ** 2) / 0.03)), bodyZ: -1.6 * w, bodyX: -2.4 * w };
+    },
+    face: { is: 'angry', amount: protesting },
+  },
   wave: {
     pose: 'wave', seconds: 3.8,
     move: (t) => {
@@ -122,7 +152,7 @@ export const ACTIONS                         = {
   },
 };
 
-/** 腕ポーズの切り替え時に全身をフェードする：合計秒数と、消えるまでの割合。 */
+/** 腕を動かす秒数。従来の全身フェード関数は外部プレーヤーとの互換用。 */
 export const FADE = { seconds: 0.34, out: 0.45 };
 export function fadeOpacity(t        )         {
   const q = t / FADE.seconds;

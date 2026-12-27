@@ -28,11 +28,11 @@ Everything goes through one object, the `Puppet`. On a web page it is `element.p
 
 | Purpose / 目的 | Call | Notes / 補足 |
 |---|---|---|
-| Action / 動作 | `puppet.play('wave')` | Plays once, then returns to rest. `puppet.actions` lists what this character has; any other name throws. All names: `wave` `bow` `laugh` `wink` `tilt` `hold`. `wave` and `hold` need their arm pose. |
+| Action / 動作 | `puppet.play('wave')` | Plays once, then returns to rest. `puppet.actions` lists available gestures. Use `talk`, `delight`, `protest`, `wave`, `bow`, `laugh`, `wink`, `tilt` or `hold`. The `wave` and `hold` gestures require matching arm poses. |
 | Stop / 中断 | `puppet.stopAction()` | Back to rest now. |
 | Which action / 実行中 | `puppet.action`, `puppet.onAction = (name) => …` | `null` at rest and at the end. |
 | Own actions off / 自動の動作を止める | `puppet.autoAction = false` | For games: it only does what you call. Breathing, sway and blinking go on. |
-| Expression / 表情 | `puppet.expression = 'happy'` | Stays until changed. `neutral` `happy` `surprised` `sad` `angry` `sleepy` `wink`. An action with its own face wins while it plays. |
+| Expression / 表情 | `puppet.expression = 'happy'` | Stays until changed. `neutral` `smile` `happy` `surprised` `sad` `angry` `sleepy` `wink`. Set `puppet.actionFaces = false` to keep the scripted expression during gestures. |
 | Mouth / 口 | `puppet.voice = 0.6` | 0 to 1, set every frame from the volume of the voice; 0 when silent. Microphone: `MicMeter`. |
 | Blink / まばたき | `puppet.autoBlink = false` | Then close the eyes yourself with `override`. |
 | One value / 個別の値 | `puppet.override.headX = 12` | Beats every other input until you `delete puppet.override.headX`. Names and ranges: `RANGES`. Eyes: `eyeL`, `eyeR`, 0 is closed. |
@@ -40,6 +40,27 @@ Everything goes through one object, the `Puppet`. On a web page it is `element.p
 | Texture size / 描画サイズ | `puppet.renderer.fixed = [600, 900]` | Pixels. Needed when the canvas is not on the page. Keep the ratio of `puppet.rig.canvas`. |
 
 > 日本語：`play` は 1 回だけ再生して待機に戻る。`expression` は変えるまで続く。`voice` は毎フレーム、声の音量を入れる。ゲームでは `autoAction = false` にする。
+
+## Japanese dialogue
+
+Use the kana reading of a line separately from its displayed text. `japaneseSpeech(reading)` estimates timing from the morae. With a decoded mono recording, pass the duration and channel data to align openings with sound and close the mouth during pauses. Vowel timings are estimates. For exact timing, supply your own sorted `LipCue[]` in seconds. Each interval has `start`, `end`, `vowel`, `mouthOpen` (0 to 1) and `mouthWidth` (−1 for rounded lips to 1 for spread lips).
+
+```js
+import { japaneseSpeech, speechAt } from './ugokie.js';
+
+puppet.autoAction = false;
+puppet.actionFaces = false;
+puppet.expression = 'angry';
+puppet.play('protest');
+const track = japaneseSpeech('もう！ひとりでいかないでよ。', buffer.duration, buffer.getChannelData(0));
+// ゲームの更新処理。startTime は音声を再生し始めた AudioContext の時刻。
+function frame(dt) {
+  puppet.speech = speechAt(track, audioContext.currentTime - startTime);
+  puppet.step(dt);
+}
+```
+
+Outside a cue the result closes the mouth, even for a smile. Clear `puppet.speech = null` to let expressions and `voice` control the mouth again. Explicit `override` values always win. See [the sample player](../examples/enjaku-chan/avg.js) for cancellation, replay and recording import.
 
 ## Web page / ウェブページ
 
@@ -206,3 +227,23 @@ Beside a Live2D player, choose by the file name in the model column: `rig.json` 
 For engines that cannot run JavaScript, export sheets in the studio (Sprite sheets for games). The resting loop is 8 s and seamless; each action is its own sheet. Expression, mouth and blink are baked in, so they cannot be changed while the game runs. Experimental in Godot and Unity.
 
 > 日本語：JavaScript を動かせないエンジン用。表情・口・まばたきは絵に焼き込まれ、ゲーム中には変えられない。Godot と Unity では実験的な機能。
+
+Studio shows the frame count and sheet dimensions before export. Lower the frame height or frame rate if either dimension exceeds 8192 pixels. You can cancel during rendering. If the browser blocks a second download, use the PNG and JSON links below the export button.
+
+For programmatic export, use a separate stopped puppet. Rendering changes its pose and restores its previous `renderer.fixed` setting on completion or cancellation. Pass an optional `AbortSignal` and `onProgress(completed, total)` to `renderSheet`.
+
+```js
+import { Puppet, clips, layout, renderSheet } from './ugokie.js';
+
+const actor = await Puppet.load(document.createElement('canvas'), 'rig.json');
+const clip = clips(actor)[0]; // 待機ループ
+const height = 512, fps = 12;
+const { count, w, h, cols, rows } = layout(clip, actor.rig.canvas, height, fps);
+console.log(count, cols * w, rows * h);
+const controller = new AbortController();
+// 中止ボタンから controller.abort() を呼ぶと AbortError になる。
+const { image, data } = await renderSheet(actor, clip, {
+  height, fps, signal: controller.signal,
+  onProgress: (completed, total) => console.log(completed, total),
+});
+```
