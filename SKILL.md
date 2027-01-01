@@ -6,6 +6,10 @@ license: AGPL-3.0-only
 
 # Ugokie（動き絵）
 
+**Shared rigs and outfits / 共通リグと衣装** — For changes of costume on the same body, keep one skeleton and action library per stance. Reuse verified registered layers and UVs. Separate outfit artwork, portrait and attachment definitions from timing and combat data. Never regenerate a whole action set solely to change a palette. Run `tools/check_skin.py` for palette swaps and baked sockets. Follow the [outfit checks](docs/battle.md#reusing-a-rig-across-skins).
+
+**Action-specific art and skeletal binding** — For a high-quality action set, generate one dedicated full-resolution key illustration per action by default. Keep each source, its registered layers and rig together in a manifest. Review silhouette, hand anatomy, empty scabbard and foot contact before splitting. Split before rigging, including hidden joint overlaps. Use a complete parented skeleton for every action, including quadruped locomotion and prone poses. Bind vertices to the actual moving chains and export their transforms. Never substitute a frame hold, a flat card or a list of unconnected joint labels. For weapons keep a continuous forearm–wrist–fist skin, and attach the independent weapon to a grip socket under the hand. Never graft a cropped hand from a different pose. Inspect each layer on dark, reassemble at rest, then test anticipation, contact and recovery without effects, at speed and frame by frame. Check grip drift, floor contact, seams, draw order and loop boundaries. Preserve hit timing at 60 fps.
+
 **Required layer decomposition / レイヤー分解必須** — Before rigging, split the art into registered transparent layers with painted-through joint overlaps. Use Nano Banana 3 transparent layers by default or reuse verified layered sources. An intact sprite, a background cutout or polygons on a flat image cannot satisfy this step. Check each layer, reassembly and maximum bends. Repair failed layers before delivery. リグ作成前に必ず透過レイヤーに分解し、隠れた部分を補完します。検証済みの既存レイヤーも使用できます。
 
 Separate moving fringe and fur collars into their own registered layers and bones. Pin roots and verify eye and neckline clearance. 前髪と毛襟は独立レイヤーとボーンで制御します。

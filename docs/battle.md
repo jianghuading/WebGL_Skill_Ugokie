@@ -46,3 +46,22 @@ For independently moving fringe and fur, decompose each distinct view into the p
 
 Use tools/follow.mjs follow(points, options) with anchor positions sampled in seconds at the clip fps. Select different damping and frequency for each material. Warm periodic motion before baking and ease non-loop offsets to rest. follower(parent,root,tip,angle,flex,lift) pins the root and distributes rotation to the ends. Use tools/alpha-grid.mjs prune(grid,rgba,width,height) on local RGBA data before packing to stay within vertex limits. Export and inspect the moving skeleton and the clean composite side by side at gameplay size and enlarged.
 For every loop, drive breathing by an integer number of cycles within that clip. Compare the last-to-first tip displacement with the largest internal step, excluding the wrap from the baseline. Check a one-shot separately for return to rest. A shared idle clock can produce a visible pop when used for a shorter walk cycle.
+
+## Reusing a rig across skins
+
+1. Keep the approved action sources, registered alpha layers, rest poses, mesh coordinates, bone names, pivots and hit times as the baseline. A skin manifest maps semantic slots to independent artwork. Reuse the same clips for every compatible skin. Keep character assets outside the skill.
+2. For palette variants, preserve alpha, UV layout, grid registration and effect pixels. Limit tinting to the garment material. Inspect fingers, faces, eyes, exposed skin and weapons for spill. New ornaments need their own transparent layers. Recheck newly generated layers for opaque backgrounds, unexpected order and registration.
+3. Attach equipment to named bone sockets, including head, collar and weapon grip. For baked playback export shared socket transforms using the same frame index, mirroring, clamping and loop rules as the body. Apply visibility and depth per pose. Never read a second clock for equipment. A different silhouette needs new registered art and possibly mesh weights, extra bones or a separate stance.
+4. Switch only the texture, portrait and attachments. Avoid mutating shared clip resources. Preserve the action clock, active target, movement, health, damage and hit events. Keep the original as a reversible option. Check idle, walk, run, wind-up, impact, recovery, defeat, sleep, both facings, UI portraits, mid-action switching and persistence. Compare identical frames and validate socket counts and atlas opacity.
+
+### Palette and socket validation
+
+Run from the skill root with Pillow installed. Use the same baked clip for both outfits. Keep the original atlas intact.
+
+```sh
+python tools/check_skin.py base.png winter.png --clip fighter.json --sockets sockets.json
+```
+
+Omit both flags for an atlas-only check. The clip uses the metadata from `tools/pose-bake.mjs`. The socket file maps model names to actions and each action to an array of numeric rows, one per frame. For example, a row can contain head X, head Y, rotation in radians, collar X and collar Y. Use `--model` to override the clip name. For a map with only a few equipped actions, specify each one explicitly with `--action idle --action walk --action run`.
+
+The command checks exact size and per-pixel alpha, missing tracks, frame counts, row widths and finite coordinates. Use it for matching silhouettes. Separate ornaments can extend the silhouette on their own layers. Apply the body's final screen-boundary correction to each socket. Compare renders to catch incorrect pivot positions, tint spill, UV mistakes and occlusion.
