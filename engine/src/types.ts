@@ -8,7 +8,9 @@ export type Role =
   /** 垂れた布、ひじを中心に振る素肌の前腕、手の上に浮かぶ物。 */
   | 'cloth' | 'forearm' | 'prop'
   /** 閉じた目の絵：休んでいる時と、笑っている時。 */
-  | 'lash_shut' | 'lash_smile';
+  | 'lash_shut' | 'lash_smile'
+  /** 格闘キャラクター（`skeleton` を持つリグ）。描き方は役ではなくレイヤー名（id）で決まる。 */
+  | 'head' | 'torso' | 'leg' | 'cape' | 'weapon' | 'eyes_shut' | 'mouth_open';
 
 /** ひとりでに動くものは、すべてこの秒数で繰り返す。継ぎ目のないループとして書き出せる。 */
 export const LOOP = 8;
@@ -46,6 +48,23 @@ export interface RigPart {
   swap?: boolean;
   /** このパーツを揺らす物理チェーン。 */
   chain?: string;
+  /** 格闘キャラクターのみ：このパーツが沿って曲がる骨。根元から先へ。 */
+  bones?: string[];
+  /** 別の絵から来たパーツの、その絵の中での関節。skeleton.bones と違うときだけ。 */
+  rest?: Record<string, { at: Vec2; tip: Vec2 }>;
+}
+
+export interface Bone { at: Vec2; tip: Vec2; parent: string | null }
+
+/** 格闘キャラクターの骨格。座標はすべてキャンバスのピクセル。 */
+export interface Skeleton {
+  /** beast は四つんばい、upright は立ち姿。動作の組がこれで決まる。 */
+  style: 'beast' | 'upright';
+  facing: 'left' | 'right';
+  /** 足裏の y と、支えている手足の中間の x。書き出しの原点になる。 */
+  ground: number;
+  origin: number;
+  bones: Record<string, Bone>;
 }
 
 export interface EyeAnchor {
@@ -91,6 +110,10 @@ export interface Rig {
   /** 腕のポーズ。待機ポーズが先頭。 */
   poses?: string[];
   physics: Record<string, ChainSpec>;
+  /** あれば格闘キャラクター。なければこれまでどおりの正面の立ち絵。 */
+  skeleton?: Skeleton;
+  /** 軌跡、火花、残像の色。 */
+  palette?: { glow?: string };
 }
 
 export interface Params {

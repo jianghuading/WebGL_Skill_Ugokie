@@ -16,10 +16,12 @@ import numpy as np
 from PIL import Image
 
 from . import expressions
+from .bake import bake
+from .fighter import import_fighter
 from .layers import Layer, contact_sheet, load_rgba
 from .parts import PAIRS, ROLES, base_name, poses_of, read_psd, to_parts
 from .providers import PROVIDERS, ProviderError
-from .rig import restack, write_rig
+from .rig import compare, restack, write_rig
 from .split import ArmPose, NeedsNames, Splitter, flatten
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,15 +55,8 @@ def finish(raw, size, out: Path, name: str, source=None, editor=None, stiff_arms
         drawn = flatten(picture)
         if drawn.size != tuple(size):
             drawn = drawn.resize(tuple(size), Image.Resampling.LANCZOS)
-        a = np.asarray(flat).astype(np.float32)
-        solid = a[..., 3] > 250
-        diff = np.abs(a[..., :3] - np.asarray(drawn).astype(np.float32)).mean(axis=2)
-        pair = Image.new("RGB", (size[0] * 2, size[1]), (236, 236, 236))
-        pair.paste(drawn, (0, 0))
-        pair.paste(flat, (size[0], 0), flat)
-        pair.thumbnail((1800, 1800))
-        pair.save(out / (f"compare-{pose}.jpg" if pose else "compare.jpg"), quality=90)
-        print(f"[check] {pose or 'picture'}: mean colour difference on the character: {diff[solid].mean():.1f} / 255 (under ~8 is close)")
+        difference = compare(drawn, flat, out / (f"compare-{pose}.jpg" if pose else "compare.jpg"))
+        print(f"[check] {pose or 'picture'}: mean colour difference on the character: {difference:.1f} / 255 (under ~8 is close)")
     missing = [p for p in ("back_hair", "body", "face", "eye_white_L", "eye_white_R", "iris_L", "iris_R",
                            "lash_upper_L", "lash_upper_R", "mouth_line", "hair_front")
                if p not in parts and not (p == "body" and "top" in parts)]
@@ -113,6 +108,20 @@ def cmd_folder(a) -> None:
     if not raw:
         raise SystemExit("No part PNGs found. Names: " + ", ".join(sorted(set(ROLES) | set(PAIRS))))
     finish(raw, size, Path(a.out), a.name or Path(a.folder).name, a.source, art_editor(a), a.stiff_arms)
+
+
+def cmd_fighter(a) -> None:
+    out = Path(a.out)
+    rig = import_fighter(a.folder, out, a.name, a.source, a.joints, a.style, a.facing)
+    kind = rig["skeleton"]
+    print(f"[done] {len(rig['parts'])} parts, {len(kind['bones'])} bones, {kind['style']} facing {kind['facing']} -> {out / 'rig.json'}")
+    print(f"[next] look at {out / 'joints.jpg'}; correct a joint with --joints joints.json, for example "
+          '{"lower_N": [412, 530]}')
+
+
+def cmd_bake(a) -> None:
+    actions = [v for v in (a.actions or "").split(",") if v]
+    bake(a.rig, a.out, a.name, a.height, a.fps, a.texture, actions, a.preview, a.strip or (), a.every, a.godot, a.project, a.script)
 
 
 def cmd_psd(a) -> None:
@@ -212,6 +221,32 @@ def main(argv=None) -> int:
                        "the art's own style (three Grsai calls, kept for later runs); simple shapes are painted otherwise")
         p.add_argument("--stiff-arms", action="store_true", help="keep everything on the arms still; for a wide prop that "
                        "would otherwise sway like a sleeve")
+    p = sub.add_parser("import-fighter", help="build a fighter with a skeleton from full-canvas PNG layers (torso, head, "
+                       "leg_N, leg_F, arm_N, weapon_N, ...; _N is the limb nearer to the viewer, _F the farther one)")
+    p.add_argument("folder")
+    p.add_argument("-o", "--out", required=True)
+    p.add_argument("--source", help="flat original, for the comparison picture")
+    p.add_argument("--name")
+    p.add_argument("--style", choices=("beast", "upright"), help="beast fights on all fours; found from the drawing by default")
+    p.add_argument("--facing", choices=("left", "right"), help="found from the drawing by default")
+    p.add_argument("--joints", metavar="JOINTS.JSON", help='corrections in canvas pixels, named as in joints.jpg: '
+                   '{"lower_N": [412, 530]}; kept for later runs, null returns to the measured place')
+    p.set_defaults(run=cmd_fighter)
+    p = sub.add_parser("bake", help="all fighting actions as one texture and ready triangles for a game (needs Node.js)")
+    p.add_argument("rig")
+    p.add_argument("-o", "--out", required=True)
+    p.add_argument("--name", help="name of the files; the name in rig.json by default")
+    p.add_argument("--height", type=float, default=280, help="height of the body standing upright, in game units (280)")
+    p.add_argument("--fps", type=float, default=30)
+    p.add_argument("--texture", type=int, default=2048, metavar="PIXELS", help="largest side of the texture (2048)")
+    p.add_argument("--actions", metavar="A,B", help="only these actions")
+    p.add_argument("--preview", metavar="SHEET.JPG", help="a few frames of every action in one picture")
+    p.add_argument("--strip", action="append", metavar="ACTION", help="one action large, frame by frame, as NAME-ACTION.jpg")
+    p.add_argument("--every", type=int, default=1, metavar="N", help="with --strip: only every Nth frame, and the hits")
+    p.add_argument("--godot", metavar="PROGRAM", help="Godot console program: also write NAME.res")
+    p.add_argument("--project", metavar="FOLDER", help="with --godot: the project that will load NAME.res")
+    p.add_argument("--script", metavar="RES://CLIP.GD", help="with --godot: Resource script that exports frames and atlas")
+    p.set_defaults(run=cmd_bake)
     p = sub.add_parser("providers", help="list the layer models and whether their key is set")
     p.set_defaults(run=cmd_providers)
     p = sub.add_parser("export", help="files for a website: a folder, or one HTML file with --single")

@@ -8,6 +8,7 @@
  * イベント："ready"、"action"（detail = 動作名か null）、"error"。
  */
 import { Puppet } from './puppet.ts';
+import './fighter.ts';
 
 const Base: typeof HTMLElement = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
 
@@ -32,6 +33,8 @@ export class UgokieCharacterElement extends Base {
       const src = this.getAttribute('src') ?? 'rig.json';
       const puppet = await Puppet.load(canvas, src[0] === '#' ? JSON.parse(document.getElementById(src.slice(1))!.textContent!) : src);
       puppet.view.zoom = Number(this.getAttribute('zoom')) || 0.94;
+      // 格闘キャラクターは横に広く動く。ページが大きさを決めていれば、そちらが勝つ。
+      if (puppet.rig.skeleton) root.querySelector('style')!.append(`:host{aspect-ratio:${puppet.extent.join('/')}}`);
       puppet.onAction = (name) => this.dispatchEvent(new CustomEvent('action', { detail: name }));
       this.puppet = puppet;
       if (!this.hasAttribute('still')) {

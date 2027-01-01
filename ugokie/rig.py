@@ -119,12 +119,42 @@ def shoulder(layer: Layer, side: str):
     return _r((x + at * k, y + h * 0.06))
 
 
+def clear_parts(out: Path, names) -> None:
+    """前回の実行で作られ、今回は使わないかもしれないパーツを消す。"""
+    (out / "parts").mkdir(parents=True, exist_ok=True)
+    for old in (out / "parts").iterdir():
+        if old.suffix in (".png", ".webp") and old.stem.split("-")[0] in names:
+            old.unlink()
+
+
+def save_texture(layer: Layer, out: Path, pid: str, method: int = 6) -> str:
+    """パーツの絵を保存し、rig.json からの相対パスを返す。"""
+    image, file = layer.image, f"parts/{pid.replace('@', '-')}.webp"
+    k = min(1.0, MAX_DENSITY * layer.box[2] / image.width, MAX_TEXTURE / max(image.size))
+    if k < 0.98:
+        image = image.resize((max(1, round(image.width * k)), max(1, round(image.height * k))),
+                             Image.Resampling.LANCZOS)
+    # 色は非可逆、アルファは正確に。PNG の約 1/10 で、WebGL2 対応ブラウザーならどれでも読める。
+    image.save(out / file, quality=93, alpha_quality=100, method=method)
+    return file
+
+
+def compare(drawn: Image.Image, flat: Image.Image, path) -> float:
+    """元絵と重ね直した絵を並べて保存し、キャラクターの上の平均の色の差を返す。"""
+    a = np.asarray(flat).astype(np.float32)
+    solid = a[..., 3] > 250
+    diff = np.abs(a[..., :3] - np.asarray(drawn).astype(np.float32)).mean(axis=2)
+    pair = Image.new("RGB", (flat.width * 2, flat.height), (236, 236, 236))
+    pair.paste(drawn, (0, 0))
+    pair.paste(flat, (flat.width, 0), flat)
+    pair.thumbnail((1800, 1800))
+    pair.save(path, quality=90)
+    return float(diff[solid].mean())
+
+
 def write_rig(parts: Dict[str, Layer], size, out, name: str) -> dict:
     out = Path(out)
-    (out / "parts").mkdir(parents=True, exist_ok=True)
-    for old in (out / "parts").iterdir():  # 前回の実行で作られ、今回は使わないかもしれないパーツ
-        if old.suffix in (".png", ".webp") and old.stem.split("-")[0] in ROLES:
-            old.unlink()
+    clear_parts(out, ROLES)
     anchors = measure(parts, size)
     entries, chains = [], {}
     drapes = {}
@@ -136,15 +166,7 @@ def write_rig(parts: Dict[str, Layer], size, out, name: str) -> dict:
     for pid in in_order(parts):
         layer, base = parts[pid], base_name(pid)
         role, side = ROLES[base]
-        file = pid.replace("@", "-")
-        image = layer.image
-        k = min(1.0, MAX_DENSITY * layer.box[2] / image.width, MAX_TEXTURE / max(image.size))
-        if k < 0.98:
-            image = image.resize((max(1, round(image.width * k)), max(1, round(image.height * k))),
-                                 Image.Resampling.LANCZOS)
-        # 色は非可逆、アルファは正確に。PNG の約 1/10 で、WebGL2 対応ブラウザーならどれでも読める。
-        image.save(out / "parts" / f"{file}.webp", quality=93, alpha_quality=100, method=6)
-        entry = {"id": pid, "role": role, "file": f"parts/{file}.webp", "rect": _r(layer.box)}
+        entry = {"id": pid, "role": role, "file": save_texture(layer, out, pid), "rect": _r(layer.box)}
         if side:
             entry["side"] = side
         if pose_of(pid):

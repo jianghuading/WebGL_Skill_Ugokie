@@ -1,6 +1,7 @@
 /** WebGL2 の描画：パーツごとのテクスチャ付きメッシュ、柔らかい切り抜き、前髪の影、ワイヤーフレーム。 */
 
 
+import { drawSheet, SHEET,            } from './effects.js';
 import { bodyPoint, deformPoint, liveOpacity, makePose } from './deform.js';
 import { ramp, smooth } from './math.js';
 
@@ -26,6 +27,20 @@ void main() {
 const LINE_FRAG = `#version 300 es
 precision highp float; in vec2 v_uv; uniform vec4 u_tint; out vec4 color;
 void main() { color = vec4(u_tint.rgb * u_tint.a, u_tint.a) + v_uv.x * 0.0; }`;
+
+/** 頂点ごとに色と濃さを持つ三角形。残像と軌跡と火花を、体と同じ描き方で重ねる。 */
+const PAINT_VERT = `#version 300 es
+in vec2 a_pos; in vec2 a_uv; in vec4 a_color;
+uniform vec4 u_view;
+out vec2 v_uv; out vec4 v_color;
+void main() { v_uv = a_uv; v_color = vec4(a_color.rgb * a_color.a, a_color.a); gl_Position = vec4(a_pos * u_view.xy + u_view.zw, 0.0, 1.0); }`;
+
+const PAINT_FRAG = `#version 300 es
+precision highp float;
+in vec2 v_uv; in vec4 v_color;
+uniform sampler2D u_tex;
+out vec4 color;
+void main() { color = texture(u_tex, v_uv) * v_color; }`;
 
 const DEFAULT_MESH                                                     = {
   back_hair: [14, 22], body: [16, 32], arm: [8, 18], face: [14, 14], hair_front: [16, 12],
@@ -73,6 +88,8 @@ export class Renderer {
   armProgress = 1;
   /** 全身の不透明度。 */
   opacity = 1;
+  /** 映す範囲：キャンバスピクセルでの x、y、幅、高さ。 */
+  frame                                  ;
   /** ページのレイアウトではなく、このピクセルサイズで描く。 */
   fixed                          = null;
                    gl                        ;
@@ -84,6 +101,8 @@ export class Renderer {
                    meshes         = [];
                    byId = new Map              ();
                    masks = new Map              ();
+  /** 格闘キャラクターを描くときだけ作る。 */
+          brush                                                                                                                                                                                  ;
                    uniforms = new Map                                                        ();
           viewVec                                   = [1, 1, 0, 0];
           maskW = 0;
@@ -95,6 +114,7 @@ export class Renderer {
     this.gl = gl;
     this.canvas = canvas;
     this.rig = rig;
+    this.frame = [0, 0, ...rig.canvas];
     this.main = this.link(VERT, FRAG);
     this.lines = this.link(VERT, LINE_FRAG);
     this.cover = gl.createVertexArray() ;
@@ -130,6 +150,7 @@ export class Renderer {
     }
     gl.bindAttribLocation(program, 0, 'a_pos');
     gl.bindAttribLocation(program, 1, 'a_uv');
+    gl.bindAttribLocation(program, 2, 'a_color');
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'link error');
     this.uniforms.set(program, new Map());
@@ -178,15 +199,91 @@ export class Renderer {
     };
     const vao = vaoFor(triangles), lineVao = vaoFor(edges);
 
+    const texture = this.upload(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image));
+    return { part, opacity: 1, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
+  }
+
+          upload(fill            )               {
+    const gl = this.gl;
     const texture = gl.createTexture() ;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    fill();
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { part, opacity: 1, rest, live: rest.slice(), vao, lineVao, positions, count: triangles.length, lineCount: edges.length, texture };
+    return texture;
+  }
+
+          makeBrush()                                 {
+    const gl = this.gl, points = gl.createBuffer() ;
+    const vaoFor = (index             )                         => {
+      const vao = gl.createVertexArray() ;
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, points);
+      for (const [at, size, offset] of [[0, 2, 0], [1, 2, 8], [2, 4, 16]]) {
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, size, gl.FLOAT, false, 32, offset);
+      }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+      gl.bindVertexArray(null);
+      return vao;
+    };
+    const index = gl.createBuffer() , edges = gl.createBuffer() , alpha = drawSheet(), light = new Uint8Array(alpha.length * 4).fill(255);
+    alpha.forEach((a, i) => { light[i * 4 + 3] = a; });
+    return {
+      program: this.link(PAINT_VERT, PAINT_FRAG), points, index, edges, vao: vaoFor(index), lines: vaoFor(edges),
+      fx: this.upload(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SHEET, SHEET, 0, gl.RGBA, gl.UNSIGNED_BYTE, light)),
+    };
+  }
+
+  /** 格闘キャラクターの束を、並んでいる順に描く。`place` は体の座標の原点（キャンバスピクセル）と、前の向き。 */
+  paint(batches                  , place                                               , view      )       {
+    const gl = this.gl;
+    this.resize(view);
+    const brush = (this.brush ??= this.makeBrush());
+    const vertices = new Float32Array(batches.reduce((n, b) => n + b.xy.length * 4, 0));
+    const index = new Uint16Array(batches.reduce((n, b) => n + b.index.length, 0));
+    let v = 0, i = 0;
+    const runs = batches.map((b) => {
+      const start = i;
+      for (const k of b.index) index[i++] = v + k;
+      for (let k = 0; k < b.xy.length / 2; k++, v++) {
+        vertices.set([b.xy[k * 2], b.xy[k * 2 + 1], b.uv[k * 2], b.uv[k * 2 + 1], b.rgba[k * 4], b.rgba[k * 4 + 1], b.rgba[k * 4 + 2], b.rgba[k * 4 + 3]], v * 8);
+      }
+      return [start, i - start]         ;
+    });
+    const [sx, sy, ox, oy] = this.viewVec, [x, y, sign] = place;
+    const at = [sx * sign, -sy, ox + x * sx, oy + y * sy]         ;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(brush.program);
+    gl.uniform4f(this.at(brush.program, 'u_view'), ...at);
+    gl.uniform1i(this.at(brush.program, 'u_tex'), 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindVertexArray(brush.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, brush.points);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.DYNAMIC_DRAW);
+    batches.forEach((b, n) => {
+      gl.bindTexture(gl.TEXTURE_2D, b.id === 'fx' ? brush.fx : this.byId.get(b.id) .texture);
+      gl.drawElements(gl.TRIANGLES, runs[n][1], gl.UNSIGNED_SHORT, runs[n][0] * 2);
+    });
+    if (this.wireframe) {
+      const edges           = [];
+      batches.forEach((b, n) => {
+        if (b.id !== 'fx') for (let k = runs[n][0]; k < runs[n][0] + runs[n][1]; k += 3) edges.push(index[k], index[k + 1], index[k + 1], index[k + 2], index[k + 2], index[k]);
+      });
+      gl.useProgram(this.lines);
+      gl.uniform4f(this.at(this.lines, 'u_view'), ...at);
+      gl.uniform4f(this.at(this.lines, 'u_tint'), 0.1, 0.5, 0.95, 0.4);
+      gl.bindVertexArray(brush.lines);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(edges), gl.DYNAMIC_DRAW);
+      gl.drawElements(gl.LINES, edges.length, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.bindVertexArray(null);
   }
 
   /** リグ上のキャンバスピクセル → ページの CSS ピクセル、およびその逆。 */
@@ -205,11 +302,11 @@ export class Renderer {
       this.canvas.width = w;
       this.canvas.height = h;
     }
-    const [cw, ch] = this.rig.canvas;
+    const [x, y, cw, ch] = this.frame;
     const fit = Math.min(w / cw, h / ch) * view.zoom;
     this.viewVec = [
       (2 * fit) / w, (-2 * fit) / h,
-      (-fit * cw) / w + view.panX * 2, (fit * ch) / h - view.panY * 2,
+      (-fit * (cw + 2 * x)) / w + view.panX * 2, (fit * (ch + 2 * y)) / h - view.panY * 2,
     ];
   }
 

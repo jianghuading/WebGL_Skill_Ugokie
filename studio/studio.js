@@ -1,4 +1,4 @@
-import { Puppet, EXPRESSIONS, RANGES, NEUTRAL, MicMeter, clips, layout, renderSheet } from '../engine/dist/index.js';
+import { Puppet, EXPRESSIONS, MicMeter, clips, layout, renderSheet } from '../engine/dist/index.js';
 import { say, translatePage } from './words.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +25,7 @@ function setupExport(puppet, rig) {
   const preview = () => {
     const { clip, height, fps } = settings();
     try {
-      const { count, w, h, cols, rows } = layout(clip, puppet.rig.canvas, height, fps);
+      const { count, w, h, cols, rows } = layout(clip, puppet.extent, height, fps);
       $('sheet-info').textContent = `${count} ${say('frames')} · ${cols * w} × ${rows * h} px`;
       button.disabled = false;
     } catch {
@@ -93,7 +93,10 @@ async function main() {
   message.textContent = '';
 
   puppet.view.zoom = 0.94;
-  const buttons = puppet.actions.map((name) => {
+  // 格闘キャラクターには、表情と腕のポーズの代わりに 15 の動作がある。繰り返す動作から戻るため、待機も並べる。
+  const fighter = Boolean(puppet.rig.skeleton), { ranges, neutral } = puppet;
+  $('expressions').parentElement.hidden = fighter;
+  const buttons = [...(fighter ? ['idle'] : []), ...puppet.actions].map((name) => {
     const b = document.createElement('button');
     b.textContent = say(name);
     b.dataset.action = name;
@@ -102,10 +105,11 @@ async function main() {
     $('actions').append(b);
     return b;
   });
-  puppet.onAction = (name) => press(buttons, buttons.find((b) => b.dataset.action === name));
+  puppet.onAction = (name) => press(buttons, buttons.find((b) => b.dataset.action === (name ?? 'idle')));
+  if (fighter) puppet.onAction(null);
 
   const setManual = (on) => {
-    if (on && puppet.mode !== 'manual') { Object.assign(puppet.manual, NEUTRAL); puppet.stopAction(); }
+    if (on && puppet.mode !== 'manual') { Object.assign(puppet.manual, neutral); puppet.stopAction(); }
     puppet.mode = on ? 'manual' : 'auto';
     $('manual').checked = on;
   };
@@ -134,16 +138,16 @@ async function main() {
     return b;
   });
 
-  const rows = Object.entries(RANGES).map(([key, [min, max]]) => {
+  const rows = Object.entries(ranges).map(([key, [min, max]]) => {
     const row = document.createElement('label');
     row.className = 'slider';
     const text = document.createElement('span');
-    text.textContent = say(key === 'bow' ? 'bowing' : key);
+    text.textContent = fighter ? key : say(key === 'bow' ? 'bowing' : key);
     const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step: (max - min) / 200 });
-    input.value = NEUTRAL[key];
+    input.value = neutral[key];
     const value = document.createElement('output');
     input.addEventListener('input', () => { setManual(true); puppet.manual[key] = Number(input.value); });
-    input.addEventListener('dblclick', () => { puppet.manual[key] = NEUTRAL[key]; });
+    input.addEventListener('dblclick', () => { puppet.manual[key] = neutral[key]; });
     row.append(text, input, value);
     $('sliders').append(row);
     return { key, input, value, digits: max > 5 ? 0 : 2 };

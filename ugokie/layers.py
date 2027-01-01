@@ -42,6 +42,8 @@ class Layer:
     def on_canvas(self, size) -> Image.Image:
         """キャンバス全体の画像にする。確認と合成に使う。"""
         x, y, w, h = self.box
+        if (x, y, w, h) == (0, 0, *size) and self.image.size == tuple(size):
+            return self.image.copy()
         x0, y0 = int(np.floor(x)), int(np.floor(y))
         x1, y1 = int(np.ceil(x + w)), int(np.ceil(y + h))
         kx, ky = self.image.width / w, self.image.height / h
@@ -149,6 +151,14 @@ def split_rows(layer: Layer):
 def load_rgba(path) -> Image.Image:
     with Image.open(Path(path)) as im:
         return im.convert("RGBA")
+
+
+def font(size: int):
+    from PIL import ImageFont
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:  # Pillow 10.0 は大きさを選べない
+        return ImageFont.load_default()
 
 
 def contact_sheet(items, path, cell: int = 300) -> None:

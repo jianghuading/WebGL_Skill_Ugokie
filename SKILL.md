@@ -1,10 +1,20 @@
 ---
 name: ugokie
-description: Turn one character illustration into a Live2D-style character that moves by itself on a website or in a game. Splits the art into layers (Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, See-through PSD), rigs it, and exports a web tag, a single HTML file or sprite sheets. Use when the user wants a character illustration split into layers, or a Live2D-like idle loop, blinking, waving, or swinging hair and cloth. 日本語：1 枚の立ち絵をレイヤーに分け、Live2D 風に動くキャラクターにする。立ち絵を動かしたい、レイヤー分けしたい、サイトやゲームに置きたいときに使う。
+description: Animate game fighters and chibi sprite sheets for Godot. Turn one character illustration into a Live2D-style character that moves by itself on a website or in a game. Splits the art into layers (Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, See-through PSD), rigs it, and exports a web tag, a single HTML file or sprite sheets. Use when the user wants a character illustration split into layers, or a Live2D-like idle loop, blinking, waving, or swinging hair and cloth. 日本語：1 枚の立ち絵をレイヤーに分け、Live2D 風に動くキャラクターにする。立ち絵を動かしたい、レイヤー分けしたい、サイトやゲームに置きたいときに使う。
 license: AGPL-3.0-only
 ---
 
 # Ugokie（動き絵）
+
+**Required layer decomposition / レイヤー分解必須** — Before rigging, split the art into registered transparent layers with painted-through joint overlaps. Use Nano Banana 3 transparent layers by default or reuse verified layered sources. An intact sprite, a background cutout or polygons on a flat image cannot satisfy this step. Check each layer, reassembly and maximum bends. Repair failed layers before delivery. リグ作成前に必ず透過レイヤーに分解し、隠れた部分を補完します。検証済みの既存レイヤーも使用できます。
+
+Separate moving fringe and fur collars into their own registered layers and bones. Pin roots and verify eye and neckline clearance. 前髪と毛襟は独立レイヤーとボーンで制御します。
+
+**Full rigs first / 全身リグを優先** — Prefer a complete articulated skeleton for each distinct stance whenever the art allows. Include both sides, hands, feet, spine and secondary motion. Verify with a moving joint overlay. Document exceptions. 各姿勢で可能な限り全身の骨格を作り、関節表示で確認します。
+
+**Cutout priority / 切り抜きの優先順位** — After Nano Banana 3 or other image generation, prefer EnjakuAI intelligent background removal whenever a cutout is needed. If unavailable, ask the user to choose their own matting model or green-screen keying. 透過が必要な場合は EnjakuAI の背景除去を最優先し、使えない場合はユーザー指定モデルまたはグリーンバックを選んでもらいます。
+
+**Game fighters / 戦闘キャラ** — Read [docs/battle.md](docs/battle.md) first for Godot, battle rigs and full-body pose changes. Quote paid calls before drawing. Use separate key drawings for large changes in silhouette. 戦闘用は先に費用を伝え、大きな姿勢の変化は別の原画で描きます。The talking-character rules below apply only to portraits.
 
 One illustration → arm poses → transparent layers → `rig.json` + `parts/` → a character that moves by itself. Python splits and rigs (`ugokie/`), zero-dependency TypeScript animates (`engine/`), `studio/` is for checking. Inspired by Live2D, with its own rig format instead of Cubism `.moc3` files.
 

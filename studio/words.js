@@ -18,6 +18,8 @@ const EN = {
   eyeL: 'Left eye', eyeR: 'Right eye', gazeX: 'Gaze across', gazeY: 'Gaze up/down', smileEyes: 'Smiling eyes',
   browY: 'Brow height', browAngle: 'Brow angle', mouthOpen: 'Mouth open', mouthForm: 'Mouth corners', armL: 'Left arm', armR: 'Right arm',
   forearm: 'Waving arm', hand: 'Waving hand', bowing: 'Bow', hop: 'Hop', lift: 'Held object',
+  walk: 'Walk', run: 'Run', attack1: 'Attack 1', attack2: 'Attack 2', superattack: 'Super attack', cast: 'Cast', sing: 'Chant', hurt: 'Hurt', stun: 'Stunned',
+  death: 'Death', death1: 'Death 2', death2: 'Death 3', zzz: 'Sleep', zzzzz: 'Deep sleep',
 };
 const JA = {
   talk: '会話', delight: '喜ぶ', protest: '怒る', smile: '微笑み', mouthWidth: '口幅',
@@ -38,6 +40,8 @@ const JA = {
   eyeL: '左目', eyeR: '右目', gazeX: '視線 左右', gazeY: '視線 上下', smileEyes: '笑い目',
   browY: '眉の高さ', browAngle: '眉の角度', mouthOpen: '口の開き', mouthForm: '口角', armL: '左腕', armR: '右腕',
   forearm: '振る前腕', hand: '振る手首', bowing: 'おじぎ', hop: '跳ねる', lift: '持ち物',
+  walk: '歩く', run: '走る', attack1: '攻撃 1', attack2: '攻撃 2', superattack: '必殺', cast: '術を放つ', sing: '詠唱', hurt: '被弾', stun: '気絶',
+  death: '倒れる', death1: '倒れる 2', death2: '倒れる 3', zzz: '眠る', zzzzz: '熟睡',
 };
 const ZH = {
   talk: '交谈', delight: '雀跃', protest: '生气', smile: '微笑', mouthWidth: '嘴巴宽度',
@@ -58,6 +62,8 @@ const ZH = {
   eyeL: '左眼开合', eyeR: '右眼开合', gazeX: '水平视线', gazeY: '垂直视线', smileEyes: '笑眼',
   browY: '眉毛高度', browAngle: '眉毛角度', mouthOpen: '嘴巴开合', mouthForm: '嘴角', armL: '左臂', armR: '右臂',
   forearm: '前臂摆动', hand: '手腕摆动', bowing: '鞠躬', hop: '跳跃', lift: '举起道具',
+  walk: '行走', run: '奔跑', attack1: '普通攻击 1', attack2: '普通攻击 2', superattack: '必杀攻击', cast: '施法', sing: '吟唱', hurt: '受击', stun: '眩晕',
+  death: '死亡', death1: '死亡变体 1', death2: '死亡变体 2', zzz: '睡眠', zzzzz: '睡眠变体',
 };
 const lang = (new URLSearchParams(location.search).get('lang') ?? 'en').toLowerCase();
 const words = lang.startsWith('ja') ? JA : lang.startsWith('zh') ? ZH : EN;

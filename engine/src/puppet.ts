@@ -1,6 +1,6 @@
 /** リグを読み込んで動かす：目標ポーズ → 平滑化 → 物理 → 描画。 */
 import type { Params, Rig, RigPart, Vec2 } from './types.ts';
-import { NEUTRAL, RANGES } from './types.ts';
+import { LOOP, NEUTRAL, RANGES } from './types.ts';
 import { approach, clamp } from './math.ts';
 import { bodyPoint, carryHead, headRoll, isHeadPart, makePose, turnHead } from './deform.ts';
 import { Chain } from './physics.ts';
@@ -9,6 +9,9 @@ import { ACTIONS, Blink, blinkAt, EXPRESSIONS, FADE, idle, type Action, type Exp
 
 /** auto：待機し、時々動作する。manual：`manual` の値に従う。 */
 export type Mode = 'auto' | 'manual';
+
+/** シートに書き出せる 1 動作。 */
+export interface Clip { name: string; seconds: number; loop: boolean }
 
 const KEYS = Object.keys(NEUTRAL) as (keyof Params)[];
 const FACE_KEYS = new Set<keyof Params>(['mouthOpen', 'mouthWidth', 'mouthForm', 'browY', 'browAngle',
@@ -41,6 +44,8 @@ export async function retry<T>(job: () => Promise<T>, waits: readonly number[] =
 }
 
 export class Puppet {
+  /** 骨格（skeleton）のあるリグを動かすクラス。fighter.ts が自分を登録する。 */
+  static fighter: typeof Puppet | undefined;
   mode: Mode = 'auto';
   /** manual モードで見せる腕のポーズ。 */
   armPose = '';
@@ -70,13 +75,13 @@ export class Puppet {
   private readonly chains = new Map<string, Chain>();
   private readonly roots = new Map<string, RigPart>();
   private readonly blink = new Blink();
-  private readonly random: () => number;
+  protected readonly random: () => number;
   private clock = 0;
   private playing: { name: string; t: number } | null = null;
-  private lastAction = '';
-  private wait = 1.5;
+  protected lastAction = '';
+  protected wait = 1.5;
   /** pose() の中では true。まばたきが時計に従うので、同じ呼び出しは必ず同じ絵になる。 */
-  private scripted = false;
+  protected scripted = false;
   private frame = 0;
   private last = 0;
 
@@ -114,7 +119,8 @@ export class Puppet {
         image.src = new URL(part.file, url).href;
       })));
     }));
-    return new Puppet(canvas, rig, images);
+    if (rig.skeleton && !Puppet.fighter) throw new Error('This character is a fighter: import fighter.js as well');
+    return new (rig.skeleton ? Puppet.fighter! : Puppet)(canvas, rig, images);
   }
 
   /** 待機時の腕のポーズ。 */
@@ -127,6 +133,18 @@ export class Puppet {
       return !pose || this.rig.poses?.includes(pose);
     });
   }
+
+  /** 待機を含む、すべての動作の長さ。 */
+  get clips(): Clip[] {
+    return [{ name: 'idle', seconds: LOOP, loop: true }, ...this.actions.map((name) => ({ name, seconds: ACTIONS[name].seconds, loop: false }))];
+  }
+
+  /** `manual` と `override` に書ける数値の範囲と、何もしないときの値。 */
+  get ranges(): Record<string, [number, number]> { return RANGES; }
+  get neutral(): Record<string, number> { return { ...NEUTRAL }; }
+
+  /** 映す範囲の横と縦。 */
+  get extent(): [number, number] { return [this.renderer.frame[2], this.renderer.frame[3]]; }
 
   /** 実行中の動作。待機中は null。 */
   get action(): string | null { return this.playing?.name ?? null; }
@@ -149,9 +167,12 @@ export class Puppet {
   stopAction(): void {
     if (!this.playing) return;
     this.playing = null;
-    this.wait = this.rest[0] + this.random() * (this.rest[1] - this.rest[0]);
+    this.breathe();
     this.onAction?.(null);
   }
+
+  /** 次に自分から動くまでの間を決める。 */
+  protected breathe(): void { this.wait = this.rest[0] + this.random() * (this.rest[1] - this.rest[0]); }
 
   private direct(dt: number): void {
     const action: Action | null = this.playing && ACTIONS[this.playing.name];

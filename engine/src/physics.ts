@@ -62,27 +62,46 @@ export class Chain {
     while (this.left >= STEP) {
       this.left -= STEP;
       this.clock += STEP;
-      this.tick(accel);
+      const { breeze = 0, inertia, phase = 0 } = this.spec;
+      const turn = 2 * Math.PI * (this.clock / LOOP + phase);
+      this.tick(this.rest + breeze * (Math.sin(turn * 2) + 0.45 * Math.sin(turn * 3 + 1)), accel * inertia, STEP, MAX_ANGLE);
     }
   }
 
-  private tick(accel: number): void {
-    const { segments, inertia, breeze = 0 } = this.spec;
-    const turn = 2 * Math.PI * (this.clock / LOOP + (this.spec.phase ?? 0));
-    const wind = breeze * (Math.sin(turn * 2) + 0.45 * Math.sin(turn * 3 + 1));
-    let parent = this.rest + wind;
+  /**
+   * 向きを問わないチェーンを 1 刻み進める。横向きの尾や、宙返り中の髪に使う。角度は軸からの回転（反時計回りが +）。
+   * @param rest  落ち着く先の角度。重力と風は呼び出し側が軸の向きから求める
+   * @param accel 軸に直角な向きの、根元の加速度
+   * @param turned この刻みに根元が回った角度。先は慣性でその場に残ろうとする
+   */
+  swing(rest: number, accel: number, turned: number, dt: number, limit = MAX_ANGLE): void {
+    for (let i = 0; i < this.angles.length; i++) this.angles[i] -= turned * (0.35 + 0.65 * (i + 1) / this.angles.length);
+    this.tick(rest, clamp(accel, -160, 160) * this.spec.inertia, dt, limit);
+  }
+
+  private tick(rest: number, push: number, dt: number, limit: number): void {
+    const { segments } = this.spec;
+    let parent = rest;
     for (let i = 0; i < segments.length; i++) {
       const w = 2 * Math.PI * segments[i].hz;
       const pull = w * w * (parent - this.angles[i]);
       const drag = 2 * segments[i].damping * w * this.speed[i];
-      this.speed[i] += (pull - drag - accel * inertia) * STEP;
-      this.angles[i] += this.speed[i] * STEP;
-      if (Math.abs(this.angles[i]) > MAX_ANGLE) {
-        this.angles[i] = clamp(this.angles[i], -MAX_ANGLE, MAX_ANGLE);
+      this.speed[i] += (pull - drag - push) * dt;
+      this.angles[i] += this.speed[i] * dt;
+      if (Math.abs(this.angles[i]) > limit) {
+        this.angles[i] = clamp(this.angles[i], -limit, limit);
         this.speed[i] = 0;
       }
       parent = this.angles[i];
     }
+  }
+
+  /** 根元からの位置 `t`（0..1）での、軸からの曲がり。前の節の角度から続く。 */
+  bend(t: number): number {
+    const n = this.angles.length, pos = clamp(t, 0, 1) * n, i = Math.min(n - 1, Math.floor(pos));
+    if (n === 0) return 0;
+    const from = i === 0 ? 0 : this.angles[i - 1];
+    return from + (this.angles[i] - from) * (pos - i);
   }
 
   /** 時刻 `t`（0 根元 .. 1 先端）での波の横ずれ（頭の半径単位）。`u` で幅方向に変化させる。 */

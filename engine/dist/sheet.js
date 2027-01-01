@@ -1,14 +1,9 @@
 /** キャラクターを直接動かせないゲームエンジン用に、あらかじめ描いたフレーム。 */
-import { LOOP } from './types.js';
-import { ACTIONS } from './motion.js';
 
 
 
 
-export function clips(puppet        )         {
-  return [{ name: 'idle', seconds: LOOP, loop: true },
-    ...puppet.actions.map((name) => ({ name, seconds: ACTIONS[name].seconds, loop: false }))];
-}
+export const clips = (puppet        )         => puppet.clips;
 
 /** フレームの大きさ、枚数、並べ方。テストできるよう描画から分けてある。 */
 export function layout(clip      , canvas                  , height        , fps        , limit = 8192) {
@@ -39,7 +34,7 @@ export function layout(clip      , canvas                  , height        , fps
 export async function renderSheet(puppet        , clip      , options              ) {
   const { height, fps, signal, onProgress } = options;
   signal?.throwIfAborted();
-  const { count, w, h, cols, rows } = layout(clip, puppet.rig.canvas, height, fps);
+  const { count, w, h, cols, rows } = layout(clip, puppet.extent, height, fps);
   const sheet = document.createElement('canvas');
   sheet.width = cols * w;
   sheet.height = rows * h;
