@@ -140,6 +140,7 @@ En anglais, avec des notes en japonais.
 - **Open source : gratuit.** [AGPL-3.0](LICENSE) : si vous distribuez votre œuvre ou la proposez à des utilisateurs via un réseau, publiez son code source complet sous la même licence.
 - **Code fermé : payant.** Les produits, jeux, applications et sites dont le code reste privé ont besoin d’une [licence commerciale](COMMERCIAL.md).
 - **Les dessins ne sont pas inclus.** Enjaku-chan, le personnage présenté ici, ne peut pas être réutilisé : voir [la notice](examples/enjaku-chan/LICENSE.md). Ce que vous créez à partir de vos dessins vous appartient.
+- [Lila](examples/lila/LICENSE.md) et ses ressources sont réservées à la démonstration. Toute utilisation commerciale ou dans une autre œuvre est interdite.
 
 ## Avec EnjakuAi
 

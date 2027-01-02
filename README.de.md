@@ -140,6 +140,7 @@ Auf Englisch mit japanischen Anmerkungen.
 - **Open Source: kostenlos.** [AGPL-3.0](LICENSE): Wer sein Werk weitergibt oder Nutzern über ein Netzwerk bereitstellt, muss den vollständigen Quellcode unter derselben Lizenz veröffentlichen.
 - **Closed Source: kostenpflichtig.** Produkte, Spiele, Apps und Websites mit nicht offenem Quellcode brauchen eine [kommerzielle Lizenz](COMMERCIAL.md).
 - **Die Bilder sind nicht enthalten.** Die hier gezeigte Figur Enjaku-chan darf nicht weiterverwendet werden: siehe [Hinweis](examples/enjaku-chan/LICENSE.md). Was du aus deinen eigenen Bildern machst, gehört dir.
+- [Lila](examples/lila/LICENSE.md) und ihre Materialien sind nur für die Demo bestimmt. Kommerzielle Nutzung und Wiederverwendung in anderen Werken sind untersagt.
 
 ## Zusammen mit EnjakuAi
 

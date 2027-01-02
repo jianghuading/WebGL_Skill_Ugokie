@@ -140,6 +140,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 - **開源使用：免費。** [AGPL-3.0](LICENSE)：發布作品，或透過網路提供給使用者時，必須以同樣的授權公開完整原始碼。
 - **閉源使用：付費。** 不公開原始碼的產品、遊戲、App 和網站需要[商業授權](COMMERCIAL.md)。
 - **不包含角色圖片。** 這裡展示的角色「焰雀醬」不能拿去使用，見[圖片說明](examples/enjaku-chan/LICENSE.md)。用你自己的畫做出來的內容歸你。
+- [莉拉](examples/lila/LICENSE.md)及其素材僅供執行與觀看範例，禁止商用或用於其他作品。
 
 ## 搭配 EnjakuAi 使用
 

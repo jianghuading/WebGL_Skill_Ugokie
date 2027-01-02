@@ -140,6 +140,7 @@ In het Engels, met Japanse notities.
 - **Open source: gratis.** [AGPL-3.0](LICENSE): als je je werk verspreidt of via een netwerk aan gebruikers aanbiedt, publiceer dan de volledige broncode onder dezelfde licentie.
 - **Gesloten broncode: betaald.** Producten, games, apps en websites die hun broncode privé houden, hebben een [commerciële licentie](COMMERCIAL.md) nodig.
 - **De tekeningen horen er niet bij.** Enjaku-chan, het personage dat je hier ziet, mag niet worden hergebruikt: zie [de toelichting](examples/enjaku-chan/LICENSE.md). Wat je van je eigen tekeningen maakt, is van jou.
+- [Lila](examples/lila/LICENSE.md) en haar materiaal zijn alleen voor de demo. Commercieel gebruik en hergebruik in ander werk zijn verboden.
 
 ## Samen met EnjakuAi
 

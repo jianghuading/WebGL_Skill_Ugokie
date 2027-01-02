@@ -30,6 +30,25 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
+<h2 align="center">莉拉 · 同一套动作，两套服装</h2>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><img src="examples/lila/preview.webp" width="832" alt="莉拉原装与圣诞装同步展示奔跑、刺击和连斩"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><b>观看全部 18 个动作</b></a> &nbsp; · &nbsp;
+  <a href="examples/lila/README.md">运行交互检视台</a> &nbsp; · &nbsp;
+  <a href="docs/battle.md">查看制作流程</a><br>
+  <sub>720p · 60 FPS · 57 秒 · 无声</sub>
+</p>
+
+在检视台选择「突进刺击」，按 **B** 显示骨骼，点击 **0.42 秒** 的命中标记。用方向键逐帧观察刀柄怎样跟随手腕，再按 **H** 切换服装，对照同一帧的袖口和毛领。
+
+> **示例角色禁止商用。** [莉拉](examples/lila/LICENSE.md)和[焰雀酱](examples/enjaku-chan/LICENSE.md)仅供查看和运行示例，不得用于其他作品。开源授权和商业授权均不包含角色及其素材。用自己的画做出的内容归你。
+
+<h2 align="center">焰雀酱 · 对白与口型</h2>
+
 <p align="center">
   <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="焰雀酱在黄昏中挥手说话，左侧波形随日语台词推进"></a>
 </p>
@@ -153,7 +172,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 
 - **开源使用：免费。** [AGPL-3.0](LICENSE)：发布作品，或通过网络提供给用户使用时，必须用同样的许可证公开完整源代码。
 - **闭源使用：付费。** 不公开源代码的产品、游戏、App 和网站需要[商业授权](COMMERCIAL.md)。
-- **不包含角色图片。** 这里展示的角色“焰雀酱”不能拿去使用，见[图片说明](examples/enjaku-chan/LICENSE.md)。用你自己的画做出来的内容归你。
+- **示例角色禁止商用。** [莉拉](examples/lila/LICENSE.md)和[焰雀酱](examples/enjaku-chan/LICENSE.md)仅供查看和运行示例，不得用于其他作品。开源授权和商业授权均不包含角色及其素材。用自己的画做出的内容归你。
 
 ## 搭配 EnjakuAi 使用
 

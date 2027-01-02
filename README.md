@@ -30,6 +30,25 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
+<h2 align="center">Lila · One motion library, two outfits</h2>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><img src="examples/lila/preview.webp" width="832" alt="Lila runs, lunges and strikes in her original and Noël outfits"></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><b>Watch all 18 actions</b></a> &nbsp; · &nbsp;
+  <a href="examples/lila/README.md">Run the interactive viewer</a> &nbsp; · &nbsp;
+  <a href="docs/battle.md">Explore the rigging workflow</a><br>
+  <sub>720p · 60 FPS · 57 s · silent</sub>
+</p>
+
+Select the dagger thrust (04), press **B** to show the rig, and click the **0.42 s** hit marker. Step through the strike with the arrow keys to see the grip follow the wrist. Press **H** to compare the sleeves and collar at the same instant.
+
+> **Demo characters cannot be used commercially.** [Lila](examples/lila/LICENSE.md) and [Enjaku-chan](examples/enjaku-chan/LICENSE.md) are for viewing and running the examples only. Neither code license permits reuse of the characters or their assets. Your own artwork remains yours.
+
+<h2 align="center">Enjaku-chan · Voice and expression</h2>
+
 <p align="center">
   <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/docs/enjaku-dusk.mp4"><img src="docs/dialogue.webp" width="980" alt="Enjaku waves and speaks at dusk, with a waveform from her Japanese voice track"></a>
 </p>
@@ -143,7 +162,7 @@ In English with Japanese notes.
 
 - **Open source: free.** [AGPL-3.0](LICENSE): if you distribute your work or run it for users over a network, publish its complete source code under the same license.
 - **Closed source: paid.** Products, games, apps and websites that keep their source private need a [commercial license](COMMERCIAL.md).
-- **The artwork is not included.** Enjaku-chan, the character shown here, may not be reused: see [the notice](examples/enjaku-chan/LICENSE.md). What you make from your own art is yours.
+- **Demo characters cannot be used commercially.** [Lila](examples/lila/LICENSE.md) and [Enjaku-chan](examples/enjaku-chan/LICENSE.md) are for viewing and running the examples only. Neither code license permits reuse of the characters or their assets. Your own artwork remains yours.
 
 ## Works with EnjakuAi
 

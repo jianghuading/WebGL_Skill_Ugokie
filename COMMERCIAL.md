@@ -15,11 +15,13 @@ Ugokie has two licenses. You choose one.
 
 **To buy a license**, [open an issue](https://github.com/jianghuading/WebGL_Skill_Ugokie/issues/new?template=commercial-license.yml). Issues are public: write only what kind of product it is, and leave out private details.
 
-The character Enjaku-chan is not covered by either license: see [its notice](examples/enjaku-chan/LICENSE.md).
+**Demo characters cannot be used commercially.** [Lila](examples/lila/LICENSE.md) and [Enjaku-chan](examples/enjaku-chan/LICENSE.md) are for viewing and running the examples only. Neither code license permits reuse of the characters or their assets. Your own artwork remains yours.
 
 This page is a summary. The license texts decide.
 
 ## 日本語
+
+[焰雀酱](examples/enjaku-chan/LICENSE.md)と[リラ](examples/lila/LICENSE.md)のキャラクターと素材は両ライセンスの対象外です。商用利用および他作品への転用は禁止です。
 
 Ugokie には 2 つのライセンスがあり、どちらかを選びます。
 
@@ -29,6 +31,8 @@ Ugokie には 2 つのライセンスがあり、どちらかを選びます。
 自分の絵から作ったレイヤー、`rig.json`、スプライトシート、画像はあなたのものです。このページは要約で、正式な内容はライセンス本文によります。
 
 ## 简体中文
+
+**示例角色禁止商用。** [莉拉](examples/lila/LICENSE.md)和[焰雀酱](examples/enjaku-chan/LICENSE.md)仅供查看和运行示例，不得用于其他作品。开源授权和商业授权均不包含角色及其素材。用自己的画做出的内容归你。
 
 Ugokie 有两种授权，任选一种。
 

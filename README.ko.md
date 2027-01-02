@@ -140,6 +140,7 @@ document.querySelector('ugokie-character').puppet.play('wave');
 - **오픈 소스는 무료.** [AGPL-3.0](LICENSE): 작품을 배포하거나 네트워크로 사용자에게 제공하면 전체 소스 코드를 같은 라이선스로 공개해야 합니다.
 - **비공개 소스는 유료.** 소스를 공개하지 않는 제품, 게임, 앱, 웹사이트에는 [상용 라이선스](COMMERCIAL.md)가 필요합니다.
 - **캐릭터 그림은 포함되지 않습니다.** 여기에 나오는 캐릭터 Enjaku-chan(焰雀酱)은 재사용할 수 없습니다. [안내](examples/enjaku-chan/LICENSE.md)를 확인하세요. 자신의 그림으로 만든 결과물은 본인의 것입니다.
+- [릴라](examples/lila/LICENSE.md)와 관련 자료는 예제 실행 및 감상 전용이며 상업적 사용과 다른 작품에서의 재사용은 금지됩니다.
 
 ## EnjakuAi와 함께 사용하기
 
