@@ -46,5 +46,7 @@ for(const file of files){
 }
 atlas.writeUInt32LE(0xffffffff,0)
 for(let j=height-10;j<height;j++)atlas.fill(255,4*(width*j),4*(width*j+10))
-video(['-f','rawvideo','-s',width+'x'+height,'-pix_fmt','rgba','-i','-',dest+'.png'],atlas)
+const png=video(['-f','rawvideo','-s',width+'x'+height,'-pix_fmt','rgba','-i','-',
+ '-frames:v','1','-c:v','png','-f','image2pipe','-'],atlas)
+fs.writeFileSync(dest+'.png',png)
 fs.writeFileSync(dest+'.json',JSON.stringify({width,height,rects,white:[5,height-5]},null,2))

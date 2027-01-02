@@ -1,0 +1,13 @@
+{
+ "source":"parts.png",
+ "parts":{"body":[0,0,400,480],"leg":[400,0,200,240],"arm":[600,0,180,180],"offhand":[780,0,180,180],"blade":[960,0,220,80]},
+ "step":{"body":19,"leg":16,"arm":14,"offhand":15,"blade":30},
+ "body":{"pivot":[170,365],"neck":[140,235],"head":[140,150],"shoulder":[200,270],"far":[145,275],"tail":[260,352],"tailTip":[365,320]},
+ "leg":{"rest":[[138,40],[100,116],[60,176]],"lengths":[85,76],"angle":0,"hips":[-19,19],"toe":[16,191]},
+ "arm":{"rest":[[133,30],[118,91],[64,94]],"lengths":[64,55],"hand":[39,94]},
+ "offhand":{"rest":[[130,33],[120,92],[62,112]],"lengths":[61,62],"hand":[37,119]},
+ "blade":{"grip":[158,40],"guard":[130,40],"tip":[12,40]},
+ "fps":60,"height":163,"scale":1,"view":[1152,720,85],
+ "tolerance":{"sole":3,"reach":4,"contact":8,"slip":1},
+ "sequence":[["thrust",1],["slash",-1],["charge",1]]
+}

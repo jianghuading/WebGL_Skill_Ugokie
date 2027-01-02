@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ugokie · 战斗动作台</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1118;color:#eaf1fc;font:15px/1.55 system-ui,"Microsoft Yahei";max-width:1060px;margin:auto;padding:20px 3vw}
+header,nav,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{margin-bottom:18px}header strong{font:800 19px system-ui;letter-spacing:3px;color:#8befd2}small{color:#a6b4ca}
+h1{font-size:18px;margin:0 0 0 8px;font-weight:500}.right{margin-left:auto}
+button,select{font:inherit;border-radius:8px;padding:7px 13px;background:#202a39;color:inherit;border:1px solid transparent;cursor:pointer}
+button:hover,select:hover{border-color:#83d2c7}.on,#play{background:#8befd2;color:#0b282b;font-weight:bold}
+main{border:1px solid #2e3a4d;border-radius:14px;overflow:hidden;background:#141c28;margin:14px 0}
+section{position:relative;background:radial-gradient(ellipse at 50% 67%,#36495f,#1a2432 74%);overflow:hidden}
+section.light{background:#f1eee8}canvas{display:block;width:100%;max-height:55vh;object-fit:contain}#bones{position:absolute;inset:0;height:100%;pointer-events:none}
+footer{padding:14px 18px 18px}#bar{position:relative;margin:12px 8px 16px}input{width:100%;margin:0;accent-color:#89e5ce;cursor:pointer}
+#points button{width:9px;height:9px;border-radius:2px;background:#ffb96b;position:absolute;top:-5px;transform:translate(-50%) rotate(45deg);padding:0}
+#time,#pos{font:14px ui-monospace,monospace}#pos{color:#ffbf7b}#events button{font-size:13px;color:#ffd5a4}
+#status button{font-size:12px;margin:6px 0 0 6px}#status{color:#aac1d5;margin-top:14px}#bad{color:#ffbd90}#loading{padding:16px}summary{cursor:pointer;color:#9edfd6}details{margin:14px 0}
+@media(max-width:650px){button,select{padding:6px 8px;font-size:13px}.right{margin-left:0}footer{padding:10px}body{padding:12px}h1{font-size:15px}}
+</style>
+<header><strong>UGOKIE</strong><h1>战斗动作台</h1><small id="rate" class="right">本地预览</small></header>
+<nav></nav>
+<main><div id="loading">加载本地动作数据…</div>
+<section><canvas id="stage"></canvas><canvas id="bones"></canvas></section>
+<footer>
+<div class="line"><strong id="title"></strong><span id="pos"></span><span class="right" id="time"></span></div>
+<div id="bar"><div id="points"></div><input id="seek" type="range" min="0" value="0" aria-label="帧"></div>
+<div class="line"><button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select id="speed" aria-label="播放倍速"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select>
+<button id="loop" class="on">循环</button><button class="right" id="rig">骨骼</button><button id="mirror">镜像</button><button id="bg">底色</button><button id="png">导出透明帧</button></div>
+</footer></main>
+<div class="line" id="events"></div><div id="bad"></div>
+<details open><summary>接触与支撑检查</summary><div id="status"></div></details>
+<small>空格 播放／暂停　← → 逐帧　橙色标记为接触时刻。数值为图集像素，仍需目检握刀、褶皱与遮挡。</small>
+<script>
+const $=q=>document.querySelector(q)
+async function init(){
+ const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+ const inflate=async s=>new Response(new Blob([bytes(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ const {meta,report,tracks,warnings}=JSON.parse(new TextDecoder().decode(await inflate('DATA_BASE64')))
+ const raw=await inflate('MESH_BASE64')
+ const start=8+new DataView(raw).getUint32(4,true),table=JSON.parse(new TextDecoder().decode(raw.slice(8,start)))
+ const data=raw.slice(start)
+ const image=new Image();image.src='data:image/png;base64,ATLAS_BASE64';await image.decode()
+ const canvas=$('#stage'),overlay=$('#bones'),ctx=overlay.getContext('2d')
+ const [width,height,floor]=meta.view
+ canvas.width=overlay.width=width;canvas.height=overlay.height=height
+ const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true})
+ if(!gl)throw Error('需要 WebGL，请在 Chrome 或 Edge 中启用硬件加速。')
+ const program=gl.createProgram()
+ function shader(type,source){
+  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s)
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s))
+  gl.attachShader(program,s)
+ }
+ shader(gl.VERTEX_SHADER,'attribute vec2 p,uv;attribute vec4 tint;uniform vec3 camera;varying vec2 v;varying vec4 c;void main(){gl_Position=vec4(p*camera.xy+vec2(0.,camera.z),0.,1.);v=uv;c=tint;}')
+ shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D atlas;varying vec2 v;varying vec4 c;void main(){gl_FragColor=texture2D(atlas,v)*c;}')
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+ for(const t of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,t,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+ const camera=gl.getUniformLocation(program,'camera')
+ const locs=['p','uv','tint'].map(name=>gl.getAttribLocation(program,name))
+ locs.forEach(i=>gl.enableVertexAttribArray(i))
+ let name='duel',f=0,clock=0,last=0,playing=true,flip=1,show=false,loop=true
+ function draw(frame){
+  f=frame
+  const [off,n,count]=table[name][f],a=meta.actions[name]
+  gl.uniform3f(camera,flip*2/width,2/height,2*floor/height-1)
+  gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(data,off,n*20),gl.DYNAMIC_DRAW)
+  gl.vertexAttribPointer(locs[0],2,gl.FLOAT,false,0,0);gl.vertexAttribPointer(locs[1],2,gl.FLOAT,false,0,n*8)
+  gl.vertexAttribPointer(locs[2],4,gl.UNSIGNED_BYTE,true,0,n*16)
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(data,off+n*20,count*2),gl.DYNAMIC_DRAW)
+  gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+  if(f===0&&gl.getError()!==gl.NO_ERROR)throw Error('WebGL 渲染失败')
+  ctx.clearRect(0,0,width,height)
+  if(show){
+   ctx.strokeStyle='#ffb86c';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,height-floor);ctx.lineTo(width,height-floor);ctx.stroke()
+   for(const model of Object.values(tracks)){
+    const frame=model[name]?.[f];if(!frame)continue
+    const pt=([x,y])=>[width/2+x*flip,height-floor-y]
+    for(const {xy,parent} of Object.values(frame)){
+     ctx.lineWidth=2;ctx.strokeStyle='#74ffe4';ctx.fillStyle='#ffb96a'
+     if(parent){ctx.beginPath();ctx.moveTo(...pt(xy));ctx.lineTo(...pt(frame[parent].xy));ctx.stroke()}
+     ctx.beginPath();ctx.arc(...pt(xy),4,0,2*Math.PI);ctx.fill()
+    }
+   }
+  }
+  $('#seek').value=f;$('#time').textContent=(f+1)+' / '+a.frames+'　'+(f/meta.fps).toFixed(3)+' s'
+  const event=a.events.find(e=>f===e.frame)
+  $('#pos').textContent=event?(event.type==='block'?'格挡':'命中'):''
+ }
+ function play(state){playing=state;$('#play').textContent=state?'暂停':'播放';last=0}
+ function seek(i){play(false);clock=i;draw(i)}
+ function select(n){
+  name=n;clock=0;last=0
+  const a=meta.actions[n],r=report[n]
+  for(const el of $('nav').children)el.classList.toggle('on',el.value===n)
+  $('#title').textContent=a.label;$('#seek').max=a.frames-1
+  $('#events').replaceChildren();$('#points').replaceChildren()
+  for(const e of a.events){
+   const label=meta.actions[e.move].label+' · '+e.time.toFixed(2)+' s'
+   for(const id of ['#events','#points']){
+    const btn=document.createElement('button');btn.title=label;btn.ariaLabel=label;btn.onclick=()=>seek(e.frame)
+    if(id==='#events')btn.textContent=label;else btn.style.left=100*e.frame/(a.frames-1)+'%'
+    $(id).append(btn)
+   }
+  }
+  $('#status').textContent='最大脚底偏差 '+r.sole+'　支撑脚帧间位移 '+r.slip+'　握柄偏差 '+r.grip+'　关节超距 '+r.reach+(name==='duel'?'　刀尖离刃 '+r.contact:'')
+  const peak=a.peakFrame
+  for(const [k,title] of Object.entries({sole:'脚底',slip:'支撑脚',reach:'超距',contact:'接触'})){
+   if(!(r[k]>0))continue
+   const button=document.createElement('button')
+   button.textContent=title+'峰值 · 第 '+(peak[k]+1)+' 帧'
+   button.onclick=()=>seek(peak[k])
+   $('#status').append(button)
+  }
+  draw(0)
+ }
+ function tick(now){
+  if(playing){
+   const total=table[name].length
+   if(last)clock+=(now-last)*meta.fps*Number($('#speed').value)/1000
+   last=now
+   if(clock>=total){if(loop)clock%=total;else{clock=total-1;play(false)}}
+   if(Math.floor(clock)!==f)draw(Math.floor(clock))
+  }
+  requestAnimationFrame(tick)
+ }
+ for(const n of ['duel',...Object.keys(meta.actions).filter(x=>x!=='duel')]){
+  const btn=document.createElement('button');btn.value=n;btn.textContent=meta.actions[n].label;btn.onclick=()=>{select(n);play(true)};$('nav').append(btn)
+ }
+ $('#seek').oninput=e=>seek(Number(e.target.value))
+ $('#prev').onclick=()=>seek(Math.max(0,f-1));$('#next').onclick=()=>seek(Math.min(table[name].length-1,f+1))
+ $('#play').onclick=()=>{if(!playing&&f===table[name].length-1)clock=0;play(!playing)}
+ $('#rig').onclick=e=>{show=e.target.classList.toggle('on');draw(f)}
+ $('#mirror').onclick=e=>{flip*=-1;e.target.classList.toggle('on');draw(f)}
+ $('#loop').onclick=e=>loop=e.target.classList.toggle('on')
+ $('#png').onclick=()=>{
+  play(false)
+  const a=document.createElement('a');a.download=name+'-'+String(f+1).padStart(4,'0')+'.png'
+  a.href=canvas.toDataURL('image/png');a.click()
+ }
+ $('#bg').onclick=()=>$('section').classList.toggle('light')
+ document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;const cmd={Space:'#play',ArrowLeft:'#prev',ArrowRight:'#next'}[e.code];if(cmd){e.preventDefault();$(cmd).click()}}
+ document.onvisibilitychange=()=>{last=0}
+ $('#bad').textContent=warnings.join(' · ');$('#rate').textContent=meta.fps+' Hz　/　'+Object.keys(meta.actions).length+' 组动作'
+ $('#loading').remove();select('duel');requestAnimationFrame(tick)
+}
+init().catch(e=>{$('#loading').textContent=e.message;console.error(e)})
+</script></html>
