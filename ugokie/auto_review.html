@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ugokie · 原图校准</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:22px;background:#101620;color:#e7eff6;font:15px/1.6 system-ui,"Microsoft Yahei"}
+header,nav,footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header strong{color:#83edcf;letter-spacing:3px}h1{font-size:20px;margin:0}
+a{color:#83edcf;margin-left:auto}p,small{color:#b3c4da}button,select{background:#253145;color:inherit;border:1px solid transparent;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,button:focus{border-color:#83edcf}button.on,#save{background:#83edcf;color:#101620}#status{color:#ffcd88}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin:16px 0}article,aside{padding:16px;border-radius:14px;background:#192332}
+#art{position:relative;margin:auto;width:fit-content;max-width:100%}
+#art img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.dot{position:absolute;width:15px;height:15px;transform:translate(-50%,-50%);background:#ffb565;border:2px solid #171e2b;padding:0;border-radius:100%;touch-action:none;cursor:grab}
+.dot.active{background:#7efadb;box-shadow:0 0 0 3px #fff8}
+#markers{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#markers button{font-size:13px}#list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:440px;overflow:auto;padding:5px}
+#list button{padding:4px;font-size:13px}#list img{width:100%;height:75px;object-fit:contain;display:block}#hint{min-height:40px}
+#art.light{background:#f8f6ed}footer{margin:16px 0}#warn{color:#ffd698}#save{font-weight:600}
+@media(max-width:700px){main{grid-template-columns:1fr}body{padding:12px}#list{max-height:245px}button{padding:6px 9px}}
+</style>
+<header><strong>UGOKIE</strong><h1>原图校准</h1><a id="preview" href="preview/index.html">查看战斗动画 ↗</a></header>
+<p id="warn"></p><nav></nav>
+<p><label>原图躯干朝向　<select id="facing"><option value="auto">自动</option><option value="left">向左</option><option value="right">向右</option></select></label>　<small>更改朝向后重建将重新定位躯干关节。</small></p>
+<main><article><div id="art"></div><div id="markers"></div><p id="hint"></p></article>
+<aside><strong>部件候选</strong><p>按匹配分排序。点击缩略图替换，重新生成时会重算这个部件的关节。</p><div id="list"></div></aside></main>
+<footer><button id="save">保存校正文件</button><button id="undo">还原当前部件</button><button id="bg">切换底色</button><span id="status"></span></footer>
+<small>按住圆点拖动，或选中关节后用方向键微调。保存后将 JSON 与原图放在同一文件夹，再把 JSON 拖入启动器。原始图片和已有动画会保留。</small>
+<script>
+const data=__PAYLOAD__, $=s=>document.querySelector(s)
+const labels={body:'躯干',leg:'腿脚',arm:'持刀臂',offhand:'辅助臂',blade:'短刃'}
+const keys={pivot:'骨盆',head:'头部',neck:'颈部',shoulder:'近肩',far:'远肩',tail:'飘带根',tailTip:'飘带末端',grip:'握柄',guard:'护手',tip:'刀尖',toe:'脚尖',hand:'手掌'}
+const chosen={...data.selection},changes=structuredClone(data.changes||{}),positions={},points={}
+$('#facing').value=data.facing
+let current='body',active=null
+if(!data.preview)$('#preview').remove()
+$('#warn').textContent=data.error||('已分离 '+data.candidates.length+' 个候选区域。'+(data.review.length?'请优先核对 '+data.review.map(x=>labels[x]).join('、')+'。':'')+'混合服装图集请核对配色。')
+for(const role in labels){
+ const el=document.createElement('button');el.textContent=labels[role];el.value=role;el.onclick=()=>view(role);$('nav').append(el)
+ const art=data.rig?.[role]||{},map=points[role]={}
+ for(const [key,val] of Object.entries(art)){
+  if(key==='rest')val.forEach((p,i)=>map['rest.'+i]=p)
+  else if(key in keys)map[key]=val
+ }
+ positions[role]=structuredClone(map)
+}
+function label(k){return keys[k]||(current==='leg'?['髋','膝','踝']:['肩','肘','腕'])[+k.at(-1)]}
+function view(role){
+ current=role;active=null
+ for(const b of $('nav').children)b.classList.toggle('on',b.value===role)
+ const art=$('#art'),list=$('#list'),id=chosen[role]
+ art.replaceChildren();list.replaceChildren();$('#markers').replaceChildren()
+ const original=id===data.selection[role]&&data.rig
+ const src=original?data.tiles[role]:data.pics[id]
+ $('#hint').textContent=!src?'缺少独立部件':original?'选择关节以查看坐标。':'已选择候选 #'+id+'，重建后可调整关节。'
+ if(src){
+  const im=new Image();im.src=src;art.append(im)
+  const [w,h]=original?data.rig.parts[role].slice(2):data.candidates.find(v=>v.id===id).box.slice(2)
+  art.style.width=Math.min(550,410*w/h)+'px';art.style.aspectRatio=w+'/'+h
+  if(original)for(const [k,p] of Object.entries(positions[role])){
+   const dot=document.createElement('button'),btn=document.createElement('button')
+   dot.className='dot';dot.title=dot.ariaLabel=btn.textContent=label(k)
+   function draw(){dot.style.left=100*p[0]/w+'%';dot.style.top=100*p[1]/h+'%'}
+   function select(){
+    if(active)active.classList.remove('active')
+    active=dot;dot.classList.add('active')
+    $('#hint').textContent=label(k)+'　('+p.join(', ')+')'
+   }
+   function set(x,y){
+    p[0]=Math.max(.5,Math.min(w-.5,Math.round(x*10)/10))
+    p[1]=Math.max(.5,Math.min(h-.5,Math.round(y*10)/10))
+    changes[role]??={};changes[role][k]=p;draw();select()
+   }
+   dot.onpointerdown=e=>{dot.setPointerCapture(e.pointerId);select()}
+   dot.onpointermove=e=>{
+    if(!dot.hasPointerCapture(e.pointerId))return
+    const r=art.getBoundingClientRect();set((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height)
+   }
+   dot.onkeydown=e=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+    if(d){e.preventDefault();set(p[0]+d[0],p[1]+d[1])}
+   }
+   dot.onfocus=select;btn.onclick=()=>dot.focus();art.append(dot);$('#markers').append(btn);draw()
+  }
+ }
+ const order=[...new Set([id,...(data.ranking[role]||[]).map(a=>a.id),...data.candidates.map(a=>a.id)])]
+ for(const n of order){
+  if(!n)continue
+  const btn=document.createElement('button'),img=new Image();img.src=data.pics[n];btn.append(img,'#'+n)
+  if(n===id)btn.className='on'
+  btn.onclick=()=>{chosen[role]=n;view(role)};list.append(btn)
+ }
+ list.scrollTop=0
+}
+$('#undo').onclick=()=>{
+ delete changes[current]
+ if(data.changes?.[current])changes[current]=structuredClone(data.changes[current])
+ positions[current]=structuredClone(points[current]);chosen[current]=data.selection[current];view(current)
+}
+$('#bg').onclick=()=>$('#art').classList.toggle('light')
+$('#save').onclick=()=>{
+ if(new Set(Object.values(chosen).filter(Boolean)).size!==5){$('#status').textContent='请选择五个不同的独立部件。';return}
+ const keep=Object.fromEntries(Object.entries(changes).filter(([r])=>chosen[r]===data.selection[r]))
+ const facing=$('#facing').value
+ if(facing!==data.facing)delete keep.body
+ const obj={source:data.source,sha256:data.sha256,selection:chosen,changes:keep,facing}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}))
+ const link=document.createElement('a');link.download='adjust.json';link.href=url;link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+ $('#status').textContent='校正文件已导出，请与原图一起保存。'
+}
+view(current)
+</script></html>

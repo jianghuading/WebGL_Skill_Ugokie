@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Ugokie · 战斗关键帧校验</title>
+<style>
+body{margin:4vh auto;width:min(92%,900px);background:#10141c;color:#eaf0fc;font:16px/1.6 system-ui}small,b{color:#74dbc8;letter-spacing:2px}h1{margin:6px 0 18px}button,select{font:inherit;color:inherit;background:#293444;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;margin:3px}button:hover,.on{background:#81e3ce;color:#10212a}section{background:#1c2636;margin:15px 0;border-radius:14px;text-align:center}img{display:block;width:100%;height:42vh;object-fit:contain}#strip{display:flex;gap:3px;margin:8px 0}#strip button{padding:6px 0;margin:0;flex:1;border-bottom:4px solid #526682}#strip .active{border-color:#ffb659}#strip .event{border-color:#ff675f}p{color:#b2c2d9}#notes{color:#ffc580}
+</style>
+<small>UGOKIE　 /　 KEYFRAME REVIEW</small><h1>战斗关键帧校验</h1>
+<nav></nav><section><img alt="当前动作帧"></section>
+<b id="info"></b><div id="strip"></div>
+<button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="jump">接触帧</button>
+<select id="speed"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select><button id="bg">切换底色</button>
+<p id="summary"></p><div id="notes"></div>
+<script>
+const [moves,pics]=__DATA__, $=q=>document.querySelector(q)
+let m,i,timer,playing=true,light=false
+function render(j){
+ clearTimeout(timer);const a=moves[m],n=a.frames;i=(j+n)%n
+ $('img').src='data:image/png;base64,'+pics[m][i]
+ const key=i+1,[start,contact,end]=a.keys
+ $('#info').textContent=key+' / '+n+'　'+(key<start?'起手':key>=end?'收势':key===contact?(a.event==='hit'?'命中':'挡住'):'生效')+'　'+a.ms.slice(0,i).reduce((x,y)=>x+y,0)+' ms'
+ Array.from($('#strip').children).forEach((el,k)=>el.classList.toggle('on',k===i))
+ $('#play').textContent=playing?'暂停':'播放'
+ if(playing)timer=setTimeout(()=>render(i+1),a.ms[i]/$('#speed').value)
+}
+function step(j){playing=false;render(j)}
+function select(motion){
+ m=motion;let a=moves[m];$('#strip').replaceChildren()
+ for(let k=1;k<=a.frames;k++){
+ let el=document.createElement('button');el.textContent=k;el.onclick=()=>step(k-1)
+ el.className=k===a.keys[1]?'event':k>=a.keys[0]&&k<a.keys[2]?'active':''
+ $('#strip').append(el)}
+ for(let el of $('nav').children)el.classList.toggle('on',el.value===m)
+ $('#summary').textContent='全长 '+a.seconds+' s　·　橙色生效区间 '+a.active_ms.join(' – ')+' ms　·　红色接触点 '+a.event_ms+' ms　·　'+a.hits.length+' 次攻击事件'
+ $('#notes').textContent=a.review.join(' ｜ ')||'基础检查无警告。请目检握刀、支撑脚及接触位置。'
+ render(0)
+}
+for(const name of Object.keys(moves)){let el=document.createElement('button');el.value=name;el.textContent=({slash:'普通攻击',charge:'蓄力攻击',kick:'蹬踩后撤',guard:'格挡',thrust:'突刺'})[name];el.onclick=()=>select(name);$('nav').append(el)}
+$('#play').onclick=()=>{playing=!playing;render(i)}
+$('#next').onclick=()=>step(i+1);$('#prev').onclick=()=>step(i-1);$('#jump').onclick=()=>step(moves[m].keys[1]-1)
+$('#bg').onclick=()=>{$('section').style.background=(light=!light)?'#eee':'#1c2636'}
+select(Object.keys(moves)[0])
+</script></html>

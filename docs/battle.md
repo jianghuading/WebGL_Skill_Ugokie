@@ -2,6 +2,8 @@
 
 Keep licensed character art, prompts and project timelines outside the skill repository. Use synthetic test fixtures. Quote the number of paid calls and price before drawing. Check the active budget. Reuse completed task IDs on download failure.
 
+For a new actor sheet start with [automatic part and joint detection](auto-fighter.md). For a verified parts atlas, see [layered combat](layered-combat.md) for offline two-link motion and paired contact checks. See [Generated combat keys](combat.md) for offline drawing plans and contact review before binding.
+
 ## Mandatory layer gate
 
 Before binding, inspect separate registered alpha layers for each moving limb and the core with hidden areas filled. Separate parts with independent depth or occlusion. A verified arm or leg layer may drive multiple connected bones and may be instanced for symmetric limbs. Keep a manifest of sources, offsets and reuse. Inspect an alpha contact sheet, reassembly and maximum bend previews. If a layer is incomplete, regenerate or repair it and repeat verification. Never pass off a keyed full-body sheet, polygon cutouts, a joint overlay or higher fps as a replacement for decomposition. Without suitable layers or permission to generate them, report the missing inputs and stop before rigging. Special pose inserts can supplement the verified rig.
