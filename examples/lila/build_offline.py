@@ -12,8 +12,8 @@ assets = {}
 for pattern in ("art/*.png", "clips/*.gz"):
     for file in sorted(root.glob(pattern)):
         assets[file.relative_to(root).as_posix()] = b64encode(file.read_bytes()).decode("ascii")
-if len(assets) != 43:
-    raise ValueError("Expected 7 images and 18 pairs of motion and metadata files")
+if len(assets) != 63:
+    raise ValueError("Expected 7 images and 28 pairs of motion and metadata files")
 output = root / "lila-offline.html"
 output.write_text(html.replace(marker, "const embedded=" + json.dumps(assets)), encoding="utf-8")
 print(output)

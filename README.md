@@ -30,20 +30,20 @@
   <a href="README.ru.md">Русский</a>
 </p>
 
-<h2 align="center">Lila · One motion library, two outfits</h2>
+<h2 align="center">Lila · Standing combat</h2>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><img src="examples/lila/preview.webp" width="832" alt="Lila runs, lunges and strikes in her original and Noël outfits"></a>
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/standing-60.mp4"><img src="examples/lila/preview.webp" width="960" alt="Lila in her original and Noël outfits performing a dagger thrust, a rising cross and a charged slash"></a>
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/lila-60.mp4"><b>Watch all 18 actions</b></a> &nbsp; · &nbsp;
-  <a href="examples/lila/README.md">Run the interactive viewer</a> &nbsp; · &nbsp;
-  <a href="docs/battle.md">Explore the rigging workflow</a><br>
-  <sub>720p · 60 FPS · 57 s · silent</sub>
+  <a href="https://raw.githubusercontent.com/jianghuading/WebGL_Skill_Ugokie/main/examples/lila/standing-60.mp4"><b>Watch the 60 FPS reel</b></a> &nbsp; · &nbsp;
+  <a href="examples/lila/README.md#run-the-viewer"><b>Run the viewer</b></a> &nbsp; · &nbsp;
+  <a href="docs/combat.md#standing-combat-batches">Check a combat rig</a><br>
+  <sub>10 standing moves &nbsp; / &nbsp; 39 joints &nbsp; / &nbsp; 2 outfits &nbsp; / &nbsp; 1 shared rig</sub>
 </p>
 
-Select the dagger thrust (04), press **B** to show the rig, and click the **0.42 s** hit marker. Step through the strike with the arrow keys to see the grip follow the wrist. Press **H** to compare the sleeves and collar at the same instant.
+Try **02 · Needle thrust** in the [motion inspector](examples/lila/README.md#inspect-the-grip). Click **0.42 s** and press **B** to see the wrist, grip and blade tip. Press **H** to switch outfits without moving the playhead.
 
 > **Demo characters cannot be used commercially.** [Lila](examples/lila/LICENSE.md) and [Enjaku-chan](examples/enjaku-chan/LICENSE.md) are for viewing and running the examples only. Neither code license permits reuse of the characters or their assets. Your own artwork remains yours.
 

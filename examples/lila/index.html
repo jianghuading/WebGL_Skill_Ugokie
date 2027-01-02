@@ -46,7 +46,7 @@ dialog{padding:22px 26px;background:var(--panel);color:inherit;border:1px solid 
 #jump{display:none}@media(max-width:800px){#jump{display:block;font-size:13px}#name{display:none}aside{display:none}#arena{height:50dvh}}
 </style>
 <header><img id="portrait" alt="Lila"><div><h1>Lila · Motion Inspector</h1><small>LILA &nbsp; / &nbsp; DEMO ONLY · NO COMMERCIAL USE</small></div><div class="grow"></div><div class="group" id="skins"><button><i></i>Original</button><button><i></i>Noël</button><button>Compare</button></div><button id="help" title="Shortcuts">Shortcuts</button></header>
-<main><aside id="list"><h3>Clips <span class="mono">18</span></h3></aside>
+<main><aside id="list"><h3>Clips <span class="mono">28</span></h3></aside>
 <section><nav><div class="row"><h2 id="name"></h2><select id="jump" aria-label="Select clip"></select><span class="mono" id="code"></span></div><div class="row"><button id="bones">Rig</button><button id="fx">FX</button><button id="mirror">Mirror</button><button id="grid">Grid</button><button id="snap">Save PNG</button></div></nav>
 <div id="arena"><div id="floor"></div><canvas id="stage"></canvas><canvas id="overlay"></canvas><div id="badges"></div><div id="readout"></div><div id="loading">Loading clip…</div><div id="zoom" class="group"><button id="minus">−</button><button id="scale" title="Reset view">100%</button><button id="plus">+</button><button id="reset">Reset</button></div></div>
 <div id="deck"><div id="strip"></div><div id="rail"><input aria-label="Frame position" id="seek" type="range" min="0" value="0"><div id="marks"></div></div>
@@ -55,14 +55,14 @@ dialog{padding:22px 26px;background:var(--panel);color:inherit;border:1px solid 
 </section></main><dialog id="guide"><b>Motion inspector</b><p>Demo only. No commercial use or reuse of Lila or her assets.</p><p>Space plays or pauses. Use left and right to step through frames, up and down to switch clips. Select a thumbnail or a gold hit marker to jump to a frame.</p><p>B toggles the rig, H changes outfits, M mirrors the pose, F toggles effects and R resets the view. Scroll to zoom and drag to pan.</p><p>Combat clips use the game's baked meshes at 80% scale. Hit markers select the first frame at or after the event. Camera motion, enemies and battlefield effects are omitted.</p><button onclick="this.parentNode.close()" class="on">Close</button></dialog>
 
 <script>
-const actions=[{"key":"Lila-idle","id":"idle","model":"Lila","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"Lila-walk","id":"walk","model":"Lila","frames":54,"seconds":0.9,"loop":true,"hits":[]},{"key":"Lila-run","id":"run","model":"Lila","frames":32,"seconds":0.5333333333333333,"loop":true,"hits":[]},{"key":"Lila-attack1","id":"attack1","model":"Lila","frames":61,"seconds":1,"loop":false,"hits":[0.42]},{"key":"Lila-attack2","id":"attack2","model":"Lila","frames":64,"seconds":1.05,"loop":false,"hits":[0.3,0.42]},{"key":"Lila-superattack","id":"superattack","model":"Lila","frames":145,"seconds":2.4,"loop":false,"hits":[0.47,0.59,0.71,0.83,0.95,1.54]},{"key":"Lila-cast","id":"cast","model":"Lila","frames":85,"seconds":1.4,"loop":false,"hits":[0.67]},{"key":"Lila-sing","id":"sing","model":"Lila","frames":156,"seconds":2.6,"loop":true,"hits":[]},{"key":"Lila-hurt","id":"hurt","model":"Lila","frames":37,"seconds":0.6,"loop":false,"hits":[]},{"key":"Lila-stun","id":"stun","model":"Lila","frames":96,"seconds":1.6,"loop":true,"hits":[]},{"key":"Lila-death","id":"death","model":"Lila","frames":91,"seconds":1.5,"loop":false,"hits":[]},{"key":"Lila-death1","id":"death1","model":"Lila","frames":97,"seconds":1.6,"loop":false,"hits":[]},{"key":"Lila-death2","id":"death2","model":"Lila","frames":109,"seconds":1.8,"loop":false,"hits":[]},{"key":"Lila-zzz","id":"zzz","model":"Lila","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"Lila-zzzzz","id":"zzzzz","model":"Lila","frames":240,"seconds":4,"loop":true,"hits":[]},{"key":"LilaStand-idle","id":"idle","model":"LilaStand","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"LilaStand-walk","id":"walk","model":"LilaStand","frames":54,"seconds":0.9,"loop":true,"hits":[]},{"key":"LilaStand-run","id":"run","model":"LilaStand","frames":32,"seconds":0.5333333333333333,"loop":true,"hits":[]}], $=id=>document.getElementById(id), buttons=[], names=['Ready','Crawl','Pounce','Dagger thrust','Aerial double strike','Finishing combo','Spellcast','Chant','Hit reaction','Stunned','Knockdown','Collapse','Launched','Seated rest','Curled sleep','Standing idle','Walk','Run']
+const actions=[{"key":"LilaCombat-idle","id":"idle","model":"LilaCombat","frames":192,"seconds":3.2,"hits":[],"loop":true},{"key":"LilaCombat-attack1","id":"attack1","model":"LilaCombat","frames":61,"seconds":1,"hits":[0.42],"loop":false},{"key":"LilaCombat-attack2","id":"attack2","model":"LilaCombat","frames":64,"seconds":1.05,"hits":[0.3,0.42],"loop":false},{"key":"LilaCombat-guard","id":"guard","model":"LilaCombat","frames":55,"seconds":0.9,"hits":[],"loop":false},{"key":"LilaCombat-hurt","id":"hurt","model":"LilaCombat","frames":37,"seconds":0.6,"hits":[],"loop":false},{"key":"LilaCombat-sing","id":"sing","model":"LilaCombat","frames":156,"seconds":2.6,"hits":[],"loop":true},{"key":"LilaCombat-cast","id":"cast","model":"LilaCombat","frames":85,"seconds":1.4,"hits":[0.67],"loop":false},{"key":"LilaCombat-stun","id":"stun","model":"LilaCombat","frames":96,"seconds":1.6,"hits":[],"loop":true},{"key":"LilaCombat-charge","id":"charge","model":"LilaCombat","frames":101,"seconds":1.66,"hits":[1.12],"loop":false},{"key":"LilaCombat-superattack","id":"superattack","model":"LilaCombat","frames":145,"seconds":2.4,"hits":[0.47,0.59,0.71,0.83,0.95,1.54],"loop":false},{"key":"Lila-idle","id":"idle","model":"Lila","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"Lila-walk","id":"walk","model":"Lila","frames":54,"seconds":0.9,"loop":true,"hits":[]},{"key":"Lila-run","id":"run","model":"Lila","frames":32,"seconds":0.5333333333333333,"loop":true,"hits":[]},{"key":"Lila-attack1","id":"attack1","model":"Lila","frames":61,"seconds":1,"loop":false,"hits":[0.42]},{"key":"Lila-attack2","id":"attack2","model":"Lila","frames":64,"seconds":1.05,"loop":false,"hits":[0.3,0.42]},{"key":"Lila-superattack","id":"superattack","model":"Lila","frames":145,"seconds":2.4,"loop":false,"hits":[0.47,0.59,0.71,0.83,0.95,1.54]},{"key":"Lila-cast","id":"cast","model":"Lila","frames":85,"seconds":1.4,"loop":false,"hits":[0.67]},{"key":"Lila-sing","id":"sing","model":"Lila","frames":156,"seconds":2.6,"loop":true,"hits":[]},{"key":"Lila-hurt","id":"hurt","model":"Lila","frames":37,"seconds":0.6,"loop":false,"hits":[]},{"key":"Lila-stun","id":"stun","model":"Lila","frames":96,"seconds":1.6,"loop":true,"hits":[]},{"key":"Lila-death","id":"death","model":"Lila","frames":91,"seconds":1.5,"loop":false,"hits":[]},{"key":"Lila-death1","id":"death1","model":"Lila","frames":97,"seconds":1.6,"loop":false,"hits":[]},{"key":"Lila-death2","id":"death2","model":"Lila","frames":109,"seconds":1.8,"loop":false,"hits":[]},{"key":"Lila-zzz","id":"zzz","model":"Lila","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"Lila-zzzzz","id":"zzzzz","model":"Lila","frames":240,"seconds":4,"loop":true,"hits":[]},{"key":"LilaStand-idle","id":"idle","model":"LilaStand","frames":192,"seconds":3.2,"loop":true,"hits":[]},{"key":"LilaStand-walk","id":"walk","model":"LilaStand","frames":54,"seconds":0.9,"loop":true,"hits":[]},{"key":"LilaStand-run","id":"run","model":"LilaStand","frames":32,"seconds":0.5333333333333333,"loop":true,"hits":[]}], $=id=>document.getElementById(id), buttons=[], names=["Watch","Needle thrust","Rising cross","Knife guard","Recoil","Focus","Moonlit seal","Dazed","Sunfall","Sixfold fang",'Ready','Crawl','Pounce','Dagger thrust','Aerial double strike','Finishing combo','Spellcast','Chant','Hit reaction','Stunned','Knockdown','Collapse','Launched','Seated rest','Curled sleep','Standing idle','Walk','Run']
 const icon=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>'
 $('prev').innerHTML=icon('M6 5V19M18 5L8 12L18 19Z');$('next').innerHTML=icon('M18 5V19M6 5L16 12L6 19Z')
 $('snap').innerHTML=icon('M3 7H7L9 4H15L17 7H21V20H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13')+'Save PNG'
 $('bones').innerHTML=icon('M5 8L9 4L20 15L16 19ZM3 11L1 9L5 5L9 1L11 3M13 21L15 23L23 15L21 13')+'Rig'
-const labels={0:'Movement',3:'Attacks',8:'Reactions & rest',15:'Map'}
-let index=3,action,clip,frame=0,playing=true,skin=1,zoom=1,pan=[0,0],facing=-1,serial=0,start=0,origin=0,ready=false
-const flags={bones:false,fx:false,loop:true,grid:true}
+const labels={0:'Standing combat',10:'Low stance',13:'Earlier attacks',18:'Reactions & rest',25:'Map'}
+let index=1,action,clip,frame=0,playing=true,skin=1,zoom=1,pan=[0,0],facing=-1,serial=0,start=0,origin=0,ready=false
+const flags={bones:false,fx:true,loop:true,grid:true}
 const cache=new Map(),pics={},tex={},area=$('arena'),stage=$('stage'),over=$('overlay'),ctx=over.getContext('2d')
 const gl=stage.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true})
 function fail(e){$('loading').textContent='Load failed · '+e.message+' Try a recent Chrome or Edge with hardware acceleration enabled.';console.error(e)}
@@ -133,10 +133,10 @@ function render(f,thumb=false){
  gl.bufferData(gl.ARRAY_BUFFER,block,gl.STREAM_DRAW)
  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,0,n*8);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,0,n*16)
  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(buf,off+20*n,m*2),gl.STREAM_DRAW)
- gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1i(hide,thumb||!flags.fx)
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1i(hide,action.model!=='LilaCombat'&&(thumb||!flags.fx))
  ctx.clearRect(0,0,W,H)
- const battle=action.model==='Lila',size=battle?1.04:1.3
- const height=battle?({superattack:503,attack2:458,cast:448,death:455,death1:430,death2:535,hurt:425}[action.id]||397):475
+ const upright=action.model==='LilaCombat',battle=action.model==='Lila',size=battle||upright?1.04:1.3
+ const height=upright?(['charge','superattack'].includes(action.id)?465:393):battle?({superattack:503,attack2:458,cast:448,death:455,death1:430,death2:535,hurt:425}[action.id]||397):475
  const k=Math.min(H/height,w/(action.id.startsWith('death')?520:435))*size*(thumb?1:zoom)
  let dx=0,dy=0
  if(action.id==='death'){
@@ -150,7 +150,7 @@ function render(f,thumb=false){
  if(!thumb)$('floor').style.top=y0/ratio+'px'
  for(let col=0;col<cols;col++){
   const festive=two?col===1:skin===1
-  const shift=action.id==='attack1'?52:action.id==='superattack'?38:action.id.startsWith('death')?-65:0
+  const shift=upright?(['attack1','superattack','attack2','cast','charge'].includes(action.id)?52:24):action.id==='attack1'?52:action.id==='superattack'?38:action.id.startsWith('death')?-65:0
   const x0=w*(col+.5)+(thumb?0:pan[0]*ratio)+dir*k*(shift-dx),y=y0+dy*k
   const loc=([u,v])=>[x0+u*dir*k,y-v*k]
   gl.bindTexture(gl.TEXTURE_2D,festive?tex.winter:tex.base)
@@ -164,9 +164,10 @@ function render(f,thumb=false){
     ctx.save();ctx.translate(...loc([a+c*ox-s*oy,b+s*ox+c*oy]));ctx.scale(dir*k,k);ctx.rotate(-turn);ctx.drawImage(im,-width/2,-height/2,width,height);ctx.restore()
    }
    accessory(pics.hat,hx,hy,6*small,46*small,tilt+.21,88*small)
-   if(!['death','death2','zzzzz','sing'].includes(action.id))accessory(pics.bell,nx,ny,0,-17,tilt,30)
+   if(upright||!['death','death2','zzzzz','sing'].includes(action.id))accessory(pics.bell,nx,ny,0,-17,tilt,30)
    accessory(pics.star,hx,hy,-33*small,32*small,tilt,15)
   }
+  if(upright&&flags.fx&&!thumb)drawStrike(f,loc,k)
   if(flags.bones&&!thumb){
    const nodes=clip.rig[f]
    for(let pass=0;pass<2;pass++){
@@ -179,6 +180,45 @@ function render(f,thumb=false){
   ctx.restore()
  }
 }
+function drawStrike(f,loc,k){
+ const hits=action.hits.map(h=>Math.ceil(h*60-1e-7))
+ const age=f-(hits.filter(h=>h<=f).at(-1)??-999)
+ const wind=(hits.find(h=>h>=f)??999)-f
+ const tip=i=>loc(clip.track[i].slice(5,7))
+ const hot=['charge','superattack'].includes(action.id)
+ const ink=hot?'#ffba44':'#66eaff'
+ ctx.save()
+ ctx.globalCompositeOperation='lighter'
+ if(wind<6||age<6){
+  const first=Math.max(f-5,0)
+  ctx.beginPath();ctx.moveTo(...tip(first))
+  for(let i=first;i<f;i++){
+   const a=tip(Math.max(0,i-1)),b=tip(i),c=tip(i+1),d=tip(Math.min(f,i+2))
+   ctx.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,...c)
+  }
+  ctx.lineCap='round'
+  for(const [width,alpha,color] of [[22,.12,ink],[9,.35,ink],[2,.98,'#fff8df']]){
+   ctx.lineWidth=width*k;ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.stroke()
+  }
+ }
+ function flare(x,y,r){
+  const grad=ctx.createRadialGradient(x,y,0,x,y,r)
+  grad.addColorStop(0,'white');grad.addColorStop(.23,ink+'aa');grad.addColorStop(1,ink+'00')
+  ctx.globalAlpha=1;ctx.fillStyle=grad;ctx.fillRect(x-r,y-r,r*2,r*2)
+  ctx.fillStyle='#fff9dc';ctx.beginPath()
+  for(let j=0;j<16;j++){
+   const a=j*Math.PI/8,l=r*(j%2?.07:j%4?.42:.94)
+   ctx.lineTo(x+l*Math.cos(a),y+l*Math.sin(a))
+  }
+  ctx.closePath();ctx.fill()
+ }
+ if(age<10)flare(...tip(f-age),k*51*(1-age/10))
+ if(wind<21&&wind>0&&(hot&&f+wind>60||action.id==='cast')){
+  const [x,y]=tip(f),[a,b]=loc(clip.track[f].slice(7,9))
+  flare((x+a)/2,(y+b)/2,k*36*(1-wind/21))
+ }
+ ctx.restore()
+}
 function redraw(){
  if(!ready)return
  const r=Math.min(devicePixelRatio||1,2)
@@ -187,7 +227,7 @@ function redraw(){
  const p=frame/(action.frames-1)
  $('seek').value=frame;$('seek').style.background='linear-gradient(90deg,#78e3cc '+p*100+'%,#344558 '+p*100+'%)'
  $('timer').textContent=pad(frame+1)+' / '+pad(action.frames)+' '+(frame/60).toFixed(3)+' s'
- $('readout').textContent='60 FPS   /   '+(flags.bones?Object.keys(clip.rig[frame]).length+' joints':action.model==='Lila'?'Combat · 80%':'Map')
+ $('readout').textContent='60 FPS   /   '+(flags.bones?Object.keys(clip.rig[frame]).length+' joints':action.model==='LilaStand'?'Map':'Combat · 80%')
  ;[...$('strip').children].forEach((e,i)=>e.classList.toggle('here',Math.round(p*9)===i))
  for(let e of $('hits').children)e.classList.toggle('lit',frame===+e.dataset.frame)
 }
@@ -285,10 +325,10 @@ async function boot(){
   if(!ready||$('guide').open||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.target.tagName==='SELECT'&&e.key.startsWith('Arrow'))return
   const key=e.key.toLowerCase()
-  const cb={' ':play,arrowleft:()=>seek(frame-1),arrowright:()=>seek(frame+1),arrowup:()=>choose((index+17)%18),arrowdown:()=>choose((index+1)%18),b:()=>$('bones').click(),m:()=>$('mirror').click(),h:()=>setSkin((skin+1)%3),f:()=>$('fx').click(),r:reset}[key]
+  const cb={' ':play,arrowleft:()=>seek(frame-1),arrowright:()=>seek(frame+1),arrowup:()=>choose((index+actions.length-1)%actions.length),arrowdown:()=>choose((index+1)%actions.length),b:()=>$('bones').click(),m:()=>$('mirror').click(),h:()=>setSkin((skin+1)%3),f:()=>$('fx').click(),r:reset}[key]
   if(cb){e.preventDefault();cb()}
  }
- new ResizeObserver(redraw).observe(area);setSkin(2);await choose(3);requestAnimationFrame(tick)
+ new ResizeObserver(redraw).observe(area);setSkin(2);await choose(1);requestAnimationFrame(tick)
 }
 boot().catch(fail)
 </script></html>
