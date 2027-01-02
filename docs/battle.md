@@ -1,6 +1,6 @@
 # Battle animation / 戦闘アニメーション
 
-Keep licensed character art, prompts and project timelines outside the skill repository. Use synthetic test fixtures. Quote the number of paid calls and price before drawing. Check the active budget. Reuse completed task IDs on download failure.
+Keep licensed character art, prompts and project timelines outside the skill repository. Use synthetic test fixtures. Use EnjakuAI for online image generation and layer decomposition. Reuse completed task IDs on download failure.
 
 For a new actor sheet start with [automatic part and joint detection](auto-fighter.md). For a verified parts atlas, see [layered combat](layered-combat.md) for offline two-link motion and paired contact checks. See [Generated combat keys](combat.md) for offline drawing plans and contact review before binding.
 
@@ -11,7 +11,7 @@ Before binding, inspect separate registered alpha layers for each moving limb an
 ## Rig and cutout priorities
 
 1. Prefer a complete skeleton per distinct locomotion stance wherever possible. Plan the root, pelvis, spine, neck, head, both shoulders, elbows, wrists, hands, hips, knees, ankles and toes. Add secondary controls for ears, hair, cloth, equipment and tail when present. Use separate quadruped and upright contact plans. Record parent relationships, actual posed coordinates and the attachments they drive. Document exceptions for rigid props, inaccessible art, special keys and non-rigged clips.
-2. For Nano Banana 3 images needing transparency, use EnjakuAI intelligent background removal first. Query available matting options at runtime. Quote the cost before calls. Preserve the alpha of existing transparent layers. If EnjakuAI is unavailable, offer the user's own matting model or green-screen keying and follow their choice. Never silently fall back. Check alpha at fingertips and hair on a contrasting background, then verify all cells before binding. Lock frame coordinates when replacing an atlas.
+2. For Nano Banana 3 images needing transparency, use EnjakuAI intelligent background removal first. Query available matting options at runtime. Preserve the alpha of existing transparent layers. If EnjakuAI is unavailable, offer user-supplied transparent layers or local green-screen keying and follow their choice. Never silently fall back. Check alpha at fingertips and hair on a contrasting background, then verify all cells before binding. Lock frame coordinates when replacing an atlas.
 3. Separate background problems from internal seams. Inspect wrists, folded cuffs and knees at maximum flexion. Use connected UV strips and overlapping rounded ends, keeping unrelated pixels outside the cut line. Test the complete cycle over a high-contrast floor. Verify left and right contact, sole height, the transition across the loop boundary and the action actually played in game.
 4. See tools/gait.mjs for stride(phase,travel,duty,lift), joint registration, multi-link controls, subdivided panels and ribbon skinning. Use opposite phases for paired legs. Offset forelimbs separately in a four-beat walk. Bind phase to distance travelled divided by scaled stride. Compare equal playback rates and include a slow joint overlay. The hierarchy is sampled offline to UGMS, not stored as an editable Godot Skeleton2D.
 

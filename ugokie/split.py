@@ -195,7 +195,7 @@ class Splitter:
                         self.log(f"[{name}] layer {i} has no transparency, removing its background")
                         item.image = matte.remove_background(item.image)
                     else:
-                        self.log(f"[{name}] layer {i} has no transparency; set {matte.ENV} to have it cut out")
+                        self.log(f"[{name}] layer {i} has no transparency; configure EnjakuAI for background removal")
                 item.image.save(folder / f"{i:02d}.png")
             # 最後にアトミックに書く。これがあればフォルダーは完成している。
             meta = [{"file": f"{i:02d}.png", "box": list(r.box), "label": r.name} for i, r in enumerate(result)]

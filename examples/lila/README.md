@@ -8,7 +8,7 @@
 
 ## Run the viewer
 
-From the repository root, run the following command and open [the local viewer](http://127.0.0.1:8000/). Use a recent Chrome or Edge with WebGL2 enabled. No API key or package install is needed.
+From the repository root, run the following command and open [the local viewer](http://127.0.0.1:8000/). Use a recent Chrome or Edge with WebGL2 enabled. The viewer runs locally.
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1 --directory examples/lila

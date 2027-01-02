@@ -137,7 +137,7 @@ def plan(args):
         contact = cfg["keys"][1]
         layout = "六列五行" if count == 30 else "五列两行"
         detail = ("每个动作节点从该组三帧的第一帧开始，另画两张连续过渡姿势，末组自然收势。"
-                  "使用 ImageGen 逐格绘制，禁止复制帧或用骨骼插值替代画稿。" if count == 30 else "")
+                  "使用 EnjakuAI 逐格绘制，禁止复制帧或用骨骼插值替代画稿。" if count == 30 else "")
         (folder/"timing.json").write_text(json.dumps(cfg, indent=2), encoding="utf8")
         prompt = (f"以随附的已确认定稿为唯一外观参考。{args.identity}。保持朝向、头身比、持刀手、服装与武器长度一致。"
                   f"先确认起势、接触和收势的轮廓，再补齐 {count} 张独立完整姿势。按顺序每格一帧，"

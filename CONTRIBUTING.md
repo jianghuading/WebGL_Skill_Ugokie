@@ -7,7 +7,7 @@ Bug reports and pull requests are welcome. For a character that looks wrong, att
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 node --no-warnings engine/build.mjs && node --test engine/test/*.test.ts   # Node 22.18+
-.venv/bin/python -m unittest discover -s tests                             # no network, no keys
+.venv/bin/python -m unittest discover -s tests                             # offline
 ```
 
 `engine/dist` is committed: run the build after every change in `engine/src`.

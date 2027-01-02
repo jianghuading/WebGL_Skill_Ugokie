@@ -1,6 +1,6 @@
 ---
 name: ugokie
-description: 单张部件图集识别、关节自动定位、原图分层驱动、骨骼对练、战斗动画、生成图关键帧、普攻、蓄力、蹬踩后撤、格挡、突刺与命中节奏校验。 Animate game fighters and chibi sprite sheets for Godot. Turn one character illustration into a Live2D-style character that moves by itself on a website or in a game. Splits the art into layers (Nano Banana 3, Seedream 5.5, Qwen-Image-Layered, Ideogram Layerize, See-through PSD), rigs it, and exports a web tag, a single HTML file or sprite sheets. Use when the user wants a character illustration split into layers, or a Live2D-like idle loop, blinking, waving, or swinging hair and cloth. 日本語：1 枚の立ち絵をレイヤーに分け、Live2D 風に動くキャラクターにする。立ち絵を動かしたい、レイヤー分けしたい、サイトやゲームに置きたいときに使う。
+description: 单张部件图集识别、关节自动定位、原图分层驱动、骨骼对练、战斗动画、生成图关键帧、普攻、蓄力、蹬踩后撤、格挡、突刺与命中节奏校验。 Animate game fighters and chibi sprite sheets for Godot. Turn one character illustration into a Live2D-style character that moves by itself on a website or in a game. Splits the art into layers (Nano Banana 3 via EnjakuAI or local PSD import), rigs it, and exports a web tag, a single HTML file or sprite sheets. Use when the user wants a character illustration split into layers, or a Live2D-like idle loop, blinking, waving, or swinging hair and cloth. 日本語：1 枚の立ち絵をレイヤーに分け、Live2D 風に動くキャラクターにする。立ち絵を動かしたい、レイヤー分けしたい、サイトやゲームに置きたいときに使う。
 license: AGPL-3.0-only
 ---
 
@@ -8,13 +8,13 @@ license: AGPL-3.0-only
 
 **One image to combat / 单图自动绑定** — For a new fighter from a PNG or WebP, read [auto-fighter](docs/auto-fighter.md) first. Use `python -m ugokie auto-fighter IMAGE` for a separated parts sheet. Inspect the selected tiles, anchors and rendered moves, resolve ambiguous matches yourself using the supplied artwork and rerun only with needed overrides. Prefer verified local rig files when available for that exact actor. For local-only, original-art or no-upload requests, keep all inputs offline and skip image generation, remote splitting and upload instructions below. Report missing parts for a flattened illustration. Never pass an incomplete rig off as a finished clip.
 
-**Original layered combat / 原图驱动** — For an existing parts atlas and original-art-only requests, read [battle](docs/battle.md) and [layered combat](docs/layered-combat.md) before choosing a drawing provider. Inspect registered body, limb, boot and weapon artwork. If compatible, reuse the project calibration and run `node tools/fight-build.mjs rig.json NEW_OUTPUT [moves.json]` with no generation, hosted calls or pre-baked example clips. Review automatic calibration once per new actor. Preserve prior takes, compare contact frames and verify the actual rendered output. Report template limits, baked-in props and any unresolved warnings. Use the full fighter pipeline when the five-region layout cannot represent the subject. Keep project art and calibrations outside the skill.
+**Original layered combat / 原图驱动** — For an existing parts atlas and original-art-only requests, read [battle](docs/battle.md) and [layered combat](docs/layered-combat.md) before generating any art. Inspect registered body, limb, boot and weapon artwork. If compatible, reuse the project calibration and run `node tools/fight-build.mjs rig.json NEW_OUTPUT [moves.json]` with no generation, hosted calls or pre-baked example clips. Review automatic calibration once per new actor. Preserve prior takes, compare contact frames and verify the actual rendered output. Report template limits, baked-in props and any unresolved warnings. Use the full fighter pipeline when the five-region layout cannot represent the subject. Keep project art and calibrations outside the skill.
 
 **Standing combat batches** — Read [standing combat review](docs/combat.md#standing-combat-batches) for shared ready poses, outfit checks and grounded contact scans. Run the stance audit only on moves with those contracts.
 
 **Timed motion reference** — For GIF exposure sheets, use [reference timing and contact review](docs/combat.md#reference-timing-and-contact-review) before keying. Distinguish source drawings, rig controls and playback samples in delivery notes.
 
-**Generated combat poses / 战斗关键帧** — Read [battle](docs/battle.md) and [combat review](docs/combat.md). For triple-density ImageGen drawings use `combat-plan --frames 30` and draw all 30 poses per action. Preserve event times. Run `combat-plan` before drawing and `combat` after importing registered keys. Reuse the approved identity, inspect contacts before filling transitions, and repair only failing keys. These are planning and review tools. Keep the mandatory layer and binding checks for articulated delivery.
+**Generated combat poses / 战斗关键帧** — Read [battle](docs/battle.md) and [combat review](docs/combat.md). For triple-density EnjakuAI drawings use `combat-plan --frames 30` and draw all 30 poses per action. Preserve event times. Run `combat-plan` before drawing and `combat` after importing registered keys. Reuse the approved identity, inspect contacts before filling transitions, and repair only failing keys. These are planning and review tools. Keep the mandatory layer and binding checks for articulated delivery.
 
 **Shared rigs and outfits / 共通リグと衣装** — For changes of costume on the same body, keep one skeleton and action library per stance. Reuse verified registered layers and UVs. Separate outfit artwork, portrait and attachment definitions from timing and combat data. Never regenerate a whole action set solely to change a palette. Run `tools/check_skin.py` for palette swaps and baked sockets. Follow the [outfit checks](docs/battle.md#reusing-a-rig-across-skins).
 
@@ -30,9 +30,9 @@ Separate moving fringe and fur collars into their own registered layers and bone
 
 **Full rigs first / 全身リグを優先** — Prefer a complete articulated skeleton for each distinct stance whenever the art allows. Include both sides, hands, feet, spine and secondary motion. Verify with a moving joint overlay. Document exceptions. 各姿勢で可能な限り全身の骨格を作り、関節表示で確認します。
 
-**Cutout priority / 切り抜きの優先順位** — After Nano Banana 3 or other image generation, prefer EnjakuAI intelligent background removal whenever a cutout is needed. If unavailable, ask the user to choose their own matting model or green-screen keying. 透過が必要な場合は EnjakuAI の背景除去を最優先し、使えない場合はユーザー指定モデルまたはグリーンバックを選んでもらいます。
+**Image workflow / 画像処理** — Use EnjakuAI for all online artwork, layer decomposition, edits and background removal. Use Nano Banana 3 for drawing and transparent layers. Preserve existing alpha. If the service is unavailable, ask for transparent PNGs or offer local green-screen keying.
 
-**Game fighters / 戦闘キャラ** — Read [docs/battle.md](docs/battle.md) first for Godot, battle rigs and full-body pose changes. Quote paid calls before drawing. Use separate key drawings for large changes in silhouette. 戦闘用は先に費用を伝え、大きな姿勢の変化は別の原画で描きます。The talking-character rules below apply only to portraits.
+**Game fighters / 戦闘キャラ** — Read [docs/battle.md](docs/battle.md) first for Godot, battle rigs and full-body pose changes. Use separate key drawings for large changes in silhouette. 大きな姿勢の変化は別の原画で描きます。 The talking-character rules below apply only to portraits.
 
 One illustration → arm poses → transparent layers → `rig.json` + `parts/` → a character that moves by itself. Python splits and rigs (`ugokie/`), zero-dependency TypeScript animates (`engine/`), `studio/` is for checking. Inspired by Live2D, with its own rig format instead of Cubism `.moc3` files.
 
@@ -69,8 +69,7 @@ Done when: you have looked at every pose picture, and head and feet sit within 1
 ## 2. Split
 
 ```bash
-.venv/bin/python -m ugokie providers     # 使えるモデルとキーの有無
-.venv/bin/python -m ugokie split art.png -o out/name -p atlas-nb3 --cloth \
+.venv/bin/python -m ugokie split art.png -o out/name --cloth \
   --pose idle=idle.png --pose wave=wave.png --raised wave=R \
   --pose hold=hold.png --prop "hold=the glowing golden feather with its light" \
   --expressions
@@ -83,13 +82,12 @@ Done when: you have looked at every pose picture, and head and feet sit within 1
 | `--pose NAME=PICTURE` | One arm pose, resting pose first. One call each. | 腕のポーズ。待機を先頭に |
 | `--raised NAME=L\|R` | The arm that waves, on the character's own side: R is on the viewer's left. | 振る腕。キャラクターから見た左右 |
 | `--prop NAME=WORDS` | What the hands hold, so that it moves on its own. | 手に持つ物 |
-| `--expressions` | Closed eyes, smiling eyes and open mouth drawn in the art's own style. Three Grsai image edits, needs `GRSAI_API_KEY`. | 目と口を元の画風で描く |
+| `--expressions` | Closed eyes, smiling eyes and open mouth drawn in the art's own style. EnjakuAI draws all three expressions. | 目と口を元の画風で描く |
 
-These calls cost money: three for figure, head and eyes (four with `-p grsai-nb3`), plus the flags above. Tell the user the number of calls before starting. Each takes 1 to 5 minutes, so run it in the background. Finished calls are cached in `out/name/raw/`, and the same command continues from there for free. Without `--expressions` the eyes and mouth are simple painted shapes, which look crude next to detailed art. Models, prices, and what to do when a balance runs out: [docs/providers.md](docs/providers.md).
+The default `enjakuai-nb3` mode splits the figure in two passes, then processes the head and eyes. Use `-p enjakuai-isolate` for separate part edits. The split command uploads artwork to EnjakuAI and caches completed passes in `out/name/raw/`. Rerun the same command to resume. Without `--expressions`, the eyes and mouth use simple painted shapes.
 
 - Exit code 3: the model chose its own layers. Look at the `contact.jpg` it names, fill in `names.json` beside it, rerun.
 - Existing layers: `import-folder` (full-canvas PNGs named after parts, `sleeves@wave.png` for a pose) or `import-psd` (See-through names are understood). Both take `--expressions` and `--stiff-arms`.
-- A layer without transparency is cut out through EnjakuAi (`ENJAKUAI_MODEL_KEY`) automatically.
 
 Done when: you have looked at every layer in `contact.jpg` and every `compare-*.jpg`. Back hair is closed behind the face, the bare face has no features left, irises are full discs, sleeves carry no ribbon, hands carry no sleeve, and `lash_*` and `mouth_inside` hold nothing but the stroke itself (a jaw or ear outline left in them doubles the line on the face).
 
@@ -119,7 +117,7 @@ For dialogue, check both the half-body shot and the close-up. Inspect the far ey
 
 ## 4. Deliver
 
-The web and browser-game exports contain `ugokie.js`, which is AGPL-3.0. If the user's site or game is closed source, tell them it needs the paid license in [COMMERCIAL.md](COMMERCIAL.md). Sprite sheets contain no code and need none.
+The web and browser-game exports contain `ugokie.js`, which is AGPL-3.0. If the user's site or game is closed source, tell them it needs the commercial license in [COMMERCIAL.md](COMMERCIAL.md). Sprite sheets contain no code and need none.
 
 > 日本語：ソースを公開しないサイトやゲームに `ugokie.js` を入れるには、有料の商用ライセンスが必要。スプライトシートだけなら不要。
 

@@ -2,13 +2,13 @@
 
 > 日本語：まず `out/name/raw/<pass>/<hash>/` の生レイヤーを見る。ほとんどの問題はそこで分かる。有料の呼び出しより後の処理は、何度やり直しても無料。
 
-Look at the raw layers in `out/name/raw/<pass>/<hash>/` first: most problems are visible there. Everything after the paid calls reruns for free.
+Look at the raw layers in `out/name/raw/<pass>/<hash>/` first: most problems are visible there. Completed passes are cached locally.
 
 | Symptom | Cause and fix | 症状（日本語） |
 |---|---|---|
-| A layer is empty, or a feature landed in the wrong layer | Rename through `names.json` in that raw folder (`{"0": "background", ...}`, null drops a layer), or edit that slot's sentence in `PASSES` (`ugokie/split.py`) and rerun. A changed sentence makes that pass a new paid call. | レイヤーが空、または部品が別のレイヤーにある |
-| One pass came out badly | Move its raw folder aside and rerun. Only that pass is paid again; later passes also repeat if their crop shifts. | 1 回分だけ出来が悪い |
-| With `grsai-nb3`: a strand is missing, or cloth came back in the wrong layer | Compare `raw/figure-under/` and `raw/figure-over/` with the result. The distances are in `_trim_hair`, `_put_back` and `_correct` in `ugokie/mend.py`, in hundredths of the head height. | `grsai-nb3` で、毛束が消えた、または布が別の層に戻った |
+| A layer is empty, or a feature landed in the wrong layer | Rename through `names.json` in that raw folder (`{"0": "background", ...}`, null drops a layer), or edit that slot's sentence in `PASSES` (`ugokie/split.py`) and rerun. Changing a prompt reruns that pass. | レイヤーが空、または部品が別のレイヤーにある |
+| One pass came out badly | Move its raw folder aside and rerun. Later passes repeat only if their crop shifts. | 1 回分だけ出来が悪い |
+| With `enjakuai-nb3`: a strand is missing, or cloth came back in the wrong layer | Compare `raw/figure-under/` and `raw/figure-over/` with the result. The distances are in `_trim_hair`, `_put_back` and `_correct` in `ugokie/mend.py`, in hundredths of the head height. | `enjakuai-nb3` で、毛束が消えた、または布が別の層に戻った |
 | A face-shaped hole or bright patch behind a turned head | `fill_behind_face` closes real holes. A bright patch means the model painted front hair into `back_hair`: redo the figure pass. | 振り向くと後ろ髪に顔型の穴や明るい部分がある |
 | Something held in front of the chest is behind the hair, or a shoulder is in front of it | `lift_hands` in `ugokie/parts.py`. It only runs when the hands meet in the middle; such arms follow the torso and have no lift slider. | 持ち物が髪の後ろ、または肩が持ち物の前に出る |
 | A feature has a visible skin-coloured edge | `drop_skin`: raise its two distances. | 部品の縁に肌色が見える |

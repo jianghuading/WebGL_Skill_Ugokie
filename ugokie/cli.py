@@ -69,8 +69,8 @@ def finish(raw, size, out: Path, name: str, source=None, editor=None, stiff_arms
 def art_editor(a):
     if not a.expressions:
         return None
-    PROVIDERS["grsai-isolate"].key()  # キーがなければ、料金が発生する前に知らせる
-    return PROVIDERS["grsai-isolate"].edit
+    PROVIDERS["enjakuai-isolate"].key()
+    return PROVIDERS["enjakuai-isolate"].edit
 
 
 def cmd_split(a) -> None:
@@ -131,9 +131,9 @@ def cmd_psd(a) -> None:
 
 def cmd_providers(_) -> None:
     for p in PROVIDERS.values():
-        ready = "ready" if os.environ.get(p.env) else f"needs {p.env}"
-        print(f"{p.id:<16} {ready:<28} {p.note}")
-    print(f"{'(PSD file)':<16} {'ready':<28} See-through or hand-made layers: use import-psd")
+        ready = "ready" if os.environ.get(p.env, "").strip() else "not configured"
+        print(f"{p.id:<20} {ready:<15} {p.note}")
+    print(f"{'(PSD file)':<20} {'ready':<15} Use import-psd for existing layers")
 
 
 PAGE = """<!doctype html>
@@ -193,10 +193,10 @@ def cmd_serve(a) -> None:
 def main(argv=None) -> int:
     top = argparse.ArgumentParser(prog="ugokie", description="One illustration -> a layered puppet that moves in the browser")
     sub = top.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("split", help="split a flat illustration with a layer model (paid API calls)")
+    p = sub.add_parser("split", help="split a flat illustration with EnjakuAI")
     p.add_argument("image")
     p.add_argument("-o", "--out", required=True)
-    p.add_argument("-p", "--provider", choices=list(PROVIDERS), default="atlas-nb3")
+    p.add_argument("-p", "--provider", choices=list(PROVIDERS), default="enjakuai-nb3")
     p.add_argument("--name")
     p.add_argument("--cloth", action="store_true", help="also separate skirt, legs and ribbons (one more call)")
     p.add_argument("--pose", action="append", metavar="NAME=PICTURE",
@@ -218,7 +218,7 @@ def main(argv=None) -> int:
     p.set_defaults(run=cmd_psd)
     for p in (sub.choices[n] for n in ("split", "import-folder", "import-psd")):
         p.add_argument("--expressions", action="store_true", help="have closed eyes, smiling eyes and an open mouth drawn in "
-                       "the art's own style (three Grsai calls, kept for later runs); simple shapes are painted otherwise")
+                       "the art's own style (three EnjakuAI edits, kept for later runs); simple shapes are painted otherwise")
         p.add_argument("--stiff-arms", action="store_true", help="keep everything on the arms still; for a wide prop that "
                        "would otherwise sway like a sleeve")
     p = sub.add_parser("import-fighter", help="build a fighter with a skeleton from full-canvas PNG layers (torso, head, "
@@ -247,7 +247,7 @@ def main(argv=None) -> int:
     p.add_argument("--project", metavar="FOLDER", help="with --godot: the project that will load NAME.res")
     p.add_argument("--script", metavar="RES://CLIP.GD", help="with --godot: Resource script that exports frames and atlas")
     p.set_defaults(run=cmd_bake)
-    p = sub.add_parser("providers", help="list the layer models and whether their key is set")
+    p = sub.add_parser("providers", help="list EnjakuAI modes and local import options")
     p.set_defaults(run=cmd_providers)
     p = sub.add_parser("export", help="files for a website: a folder, or one HTML file with --single")
     p.add_argument("rig")

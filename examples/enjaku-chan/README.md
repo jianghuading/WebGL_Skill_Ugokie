@@ -4,7 +4,7 @@
 
 ## Run the scene
 
-From the repository root, run the following command with Node.js. It uses the prebuilt WebGL engine, seven Japanese recordings and the music in this folder. No package install or API key is needed.
+From the repository root, run the following command with Node.js. It uses the prebuilt WebGL engine, seven Japanese recordings and the music in this folder. No package install is needed.
 
 ```sh
 node examples/enjaku-chan/build-avg.mjs

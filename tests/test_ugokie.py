@@ -737,64 +737,77 @@ class Services(unittest.TestCase):
                     p.split(self.picture, self.slots)
             net.assert_not_called()
 
-    def test_atlas_nb3_request(self):
-        sent = []
+    def setUp(self):
+        self.mode = {"group": "image", "model": "nano-banana-3", "refs": [{"field": "images"}],
+                     "params": [{"name": "aspectRatio"}, {"name": "imageSize", "options": ["2K"]},
+                                {"name": "transparent_layers"}]}
+        self.catalog = {"series": [{"modes": [self.mode]}]}
+        self.provider = providers.PROVIDERS["enjakuai-nb3"]
+        for patch in (mock.patch.dict(os.environ, {self.provider.env: "test"}), mock.patch("time.sleep")):
+            patch.start()
+            self.addCleanup(patch.stop)
 
-        def reply(url, headers, body=None, **_):
-            sent.append((url, body))
-            return {"data": {"id": "j1"}} if body else {"data": {"status": "completed", "outputs": ["https://x/1.png"] * 6}}
-
-        with mock.patch.dict(os.environ, {"ATLASCLOUD_API_KEY": "k"}), mock.patch.object(providers, "call_json", reply), \
-                mock.patch.object(providers, "fetch_image", lambda u: blank()), mock.patch("time.sleep"):
-            out = providers.PROVIDERS["atlas-nb3"].split(self.picture, self.slots)
-        self.assertEqual(len(out), 6)
-        self.assertEqual(len(sent[0][1]["layers"]), 6)
-        self.assertTrue(sent[1][0].endswith("/prediction/j1"))
-
-    def test_grsai_layers_come_back_in_the_frame_of_the_input(self):
-        sent = []
-
-        def reply(url, headers, body=None, **_):
-            sent.append((url, body))
-            return {"id": "j1", "status": "running"} if body else {"status": "succeeded", "results": [{"url": "u"}] * 6}
-
-        returned = blank((900, 1600))  # 1:4 の入力は 9:16 まで横に広げて送られる
+    def test_layer_request_and_registration(self):
+        returned = blank((900, 1600))
         ImageDraw.Draw(returned).rectangle((248, 0, 648, 1599), fill=(255, 0, 0, 255))
-        with mock.patch.dict(os.environ, {"GRSAI_API_KEY": "k"}), mock.patch.object(providers, "call_json", reply), \
-                mock.patch.object(providers, "fetch_image", lambda u: returned), mock.patch("time.sleep"):
-            out = providers.PROVIDERS["grsai-nb3"].split(Image.new("RGB", (100, 400), "white"), self.slots)
-        self.assertEqual(len([b for _, b in sent if b]), 1)
-        self.assertEqual(sent[0][1]["aspectRatio"], "9:16")
-        self.assertIn("exactly 6 separate", sent[0][1]["prompt"])
-        self.assertIn("Layer 5: ", sent[0][1]["prompt"])
+        replies = [self.catalog, {"generation": {"id": "j1"}},
+                   {"generation": {"status": "completed", "results": ["/a.png"] * 6}}]
+        with mock.patch.object(providers, "_upload", return_value="img1"), \
+                mock.patch.object(providers, "call_json", side_effect=replies) as call, \
+                mock.patch.object(providers, "fetch_image", return_value=returned) as fetch:
+            out = self.provider.split(Image.new("RGB", (100, 400), "white"), self.slots)
+        catalog, submit, poll = call.call_args_list
+        self.assertTrue(catalog.args[0].endswith("/models"))
+        self.assertEqual(submit.args[0], providers.API + "/submit")
+        self.assertEqual(submit.args[1]["X-Model-Key"], "test")
+        body = submit.args[2]
+        self.assertEqual(body["params"], {"aspectRatio": "9:16", "imageSize": "2K", "transparent_layers": True})
+        self.assertEqual(body["refs"], {"images": ["img1"]})
+        self.assertIn("exactly 6 separate", body["prompt"])
+        self.assertIn("Layer 5: ", body["prompt"])
+        self.assertTrue(poll.args[0].endswith("/record/j1"))
+        fetch.assert_called_with(providers.BASE + "/a.png")
         self.assertEqual(len(out), 6)
         self.assertEqual(out[0].image.size, (400, 1600))
         self.assertEqual(alpha(out[0].image).min(), 255)
 
-    def test_grsai_says_so_when_it_gets_one_flat_picture(self):
-        answers = [{"id": "j1"}, {"status": "succeeded", "results": [{"url": "u"}]}]
-        with mock.patch.dict(os.environ, {"GRSAI_API_KEY": "k"}), mock.patch("time.sleep"), \
-                mock.patch.object(providers, "call_json", side_effect=answers):
+    def test_flat_picture_is_rejected(self):
+        with mock.patch.object(self.provider, "run", return_value=["a.png"]):
             with self.assertRaisesRegex(ProviderError, "one flat picture"):
-                providers.PROVIDERS["grsai-nb3"].split(self.picture, self.slots)
+                self.provider.split(self.picture, self.slots)
 
-    def test_seedream_boxes_follow_the_base_image(self):
-        done = {"data": {"status": "completed", "outputs": ["b", "l"], "layers": [
-            {"z_index": 0}, {"z_index": 1, "name": "hair", "bounding_box": {"absolute": [50, 40, 150, 240]}}]}}
-        images = {"b": blank((200, 400)), "l": blank((100, 200))}
-        with mock.patch.dict(os.environ, {"ATLASCLOUD_API_KEY": "k"}), mock.patch("time.sleep"), \
-                mock.patch.object(providers, "call_json", lambda u, h, body=None, **_: {"data": {"id": "j"}} if body else done), \
-                mock.patch.object(providers, "fetch_image", images.get):
-            out = providers.PROVIDERS["atlas-seedream"].split(self.picture, self.slots)
-        self.assertEqual(out[1].box, (0.25, 0.1, 0.5, 0.5))
-        self.assertEqual(out[1].name, "hair")
+    def test_missing_feature_stops_before_upload(self):
+        self.mode["params"].pop()
+        with mock.patch.object(providers, "call_json", return_value=self.catalog), \
+                mock.patch.object(providers, "_upload") as upload, self.assertRaises(ProviderError):
+            self.provider.split(self.picture, self.slots)
+        upload.assert_not_called()
 
-    def test_fal_key_only_goes_to_fal(self):
-        with mock.patch.dict(os.environ, {"FAL_KEY": "k"}), mock.patch.object(
-                providers, "call_json", return_value={"status_url": "https://evil.example/s", "response_url": "https://evil.example/r"}) as net:
-            with self.assertRaisesRegex(ProviderError, "Unexpected address"):
-                providers.PROVIDERS["fal-qwen"].split(self.picture, self.slots)
-            self.assertEqual(net.call_count, 1)
+    def test_edits_and_cutouts(self):
+        from ugokie import matte
+        self.catalog["series"][0]["modes"].append({"group": "matting", "model": "cut", "refs": [{"field": "image"}]})
+        done = {"generation": {"id": "j", "status": "completed", "results": ["https://cdn.example/a.png"]}}
+        with mock.patch.object(providers, "_upload", return_value="art"), \
+                mock.patch.object(providers, "call_json", side_effect=[self.catalog, done] * 2) as call, \
+                mock.patch.object(providers, "fetch_image", return_value=blank()) as fetch:
+            providers.PROVIDERS["enjakuai-isolate"].edit(self.picture, "eyes")
+            self.assertEqual(matte.remove_background(self.picture).size, self.picture.size)
+        self.assertFalse(call.call_args_list[1].args[2]["params"]["transparent_layers"])
+        self.assertEqual(call.call_args_list[3].args[2]["refs"], {"image": ["art"]})
+        fetch.assert_called_with("https://cdn.example/a.png")
+
+    def test_failed_generation_is_not_repeated(self):
+        replies = [self.catalog, {"generation": {"id": "j", "status": "failed"}}]
+        with mock.patch.object(providers, "_upload", return_value="art"), \
+                mock.patch.object(providers, "call_json", side_effect=replies) as call, self.assertRaises(ProviderError):
+            self.provider.split(self.picture, self.slots)
+        self.assertEqual(call.call_count, 2)
+
+    def test_no_authenticated_redirects(self):
+        from urllib.request import Request
+        req = Request(providers.API + "/models", headers={"X-Model-Key": "test"})
+        with self.assertRaises(ProviderError):
+            providers._SafeRedirect().redirect_request(req, None, 302, "", {}, "https://other.example/")
 
     def test_a_failed_submit_is_not_repeated(self):
         import urllib.error
